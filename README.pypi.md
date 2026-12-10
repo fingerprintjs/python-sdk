@@ -301,7 +301,12 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *FingerprintApi* | [**delete_visitor_data**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#delete_visitor_data) | **DELETE** /visitors/{visitor_id} | Delete a visitor ID
 *FingerprintApi* | [**get_event**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#get_event) | **GET** /events/{event_id} | Get an event by event ID
+*FingerprintApi* | [**get_label_submission**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#get_label_submission) | **GET** /label-submissions/{source_id} | Get a label submission
+*FingerprintApi* | [**list_label_submissions**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#list_label_submissions) | **GET** /label-submissions | List label submissions
 *FingerprintApi* | [**search_events**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#search_events) | **GET** /events | Search events
+*FingerprintApi* | [**start_fraud_labels_upload**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#start_fraud_labels_upload) | **POST** /labels/upload | Start a Fraud Labels upload
+*FingerprintApi* | [**submit_bulk_fraud_labels**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#submit_bulk_fraud_labels) | **POST** /labels/bulk | Submit a batch of Fraud Labels
+*FingerprintApi* | [**submit_event_fraud_labels**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#submit_event_fraud_labels) | **POST** /labels | Submit Fraud Labels for an event
 *FingerprintApi* | [**update_event**](https://github.com/fingerprintjs/python-sdk/blob/main/docs/FingerprintApi.md#update_event) | **PATCH** /events/{event_id} | Update an event
 
 
@@ -338,6 +343,20 @@ Class | Method | HTTP request | Description
  - [IncrementalIdentificationStatus](https://github.com/fingerprintjs/python-sdk/blob/main/docs/IncrementalIdentificationStatus.md)
  - [Integration](https://github.com/fingerprintjs/python-sdk/blob/main/docs/Integration.md)
  - [IntegrationSubintegration](https://github.com/fingerprintjs/python-sdk/blob/main/docs/IntegrationSubintegration.md)
+ - [LabelSubmission](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmission.md)
+ - [LabelSubmissionBulkEvent](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionBulkEvent.md)
+ - [LabelSubmissionBulkOutcome](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionBulkOutcome.md)
+ - [LabelSubmissionBulkRequest](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionBulkRequest.md)
+ - [LabelSubmissionBulkResult](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionBulkResult.md)
+ - [LabelSubmissionError](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionError.md)
+ - [LabelSubmissionEventOutcome](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionEventOutcome.md)
+ - [LabelSubmissionEventRequest](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionEventRequest.md)
+ - [LabelSubmissionEventResult](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionEventResult.md)
+ - [LabelSubmissionLabel](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionLabel.md)
+ - [LabelSubmissionSearch](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionSearch.md)
+ - [LabelSubmissionStatus](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionStatus.md)
+ - [LabelSubmissionUploadDestination](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionUploadDestination.md)
+ - [LabelSubmissionUploadRequest](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionUploadRequest.md)
  - [LabelsInner](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelsInner.md)
  - [PluginsInner](https://github.com/fingerprintjs/python-sdk/blob/main/docs/PluginsInner.md)
  - [PluginsInnerMimeTypesInner](https://github.com/fingerprintjs/python-sdk/blob/main/docs/PluginsInnerMimeTypesInner.md)

@@ -305,7 +305,12 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *FingerprintApi* | [**delete_visitor_data**](docs/FingerprintApi.md#delete_visitor_data) | **DELETE** /visitors/{visitor_id} | Delete a visitor ID
 *FingerprintApi* | [**get_event**](docs/FingerprintApi.md#get_event) | **GET** /events/{event_id} | Get an event by event ID
+*FingerprintApi* | [**get_label_submission**](docs/FingerprintApi.md#get_label_submission) | **GET** /label-submissions/{source_id} | Get a label submission
+*FingerprintApi* | [**list_label_submissions**](docs/FingerprintApi.md#list_label_submissions) | **GET** /label-submissions | List label submissions
 *FingerprintApi* | [**search_events**](docs/FingerprintApi.md#search_events) | **GET** /events | Search events
+*FingerprintApi* | [**start_fraud_labels_upload**](docs/FingerprintApi.md#start_fraud_labels_upload) | **POST** /labels/upload | Start a Fraud Labels upload
+*FingerprintApi* | [**submit_bulk_fraud_labels**](docs/FingerprintApi.md#submit_bulk_fraud_labels) | **POST** /labels/bulk | Submit a batch of Fraud Labels
+*FingerprintApi* | [**submit_event_fraud_labels**](docs/FingerprintApi.md#submit_event_fraud_labels) | **POST** /labels | Submit Fraud Labels for an event
 *FingerprintApi* | [**update_event**](docs/FingerprintApi.md#update_event) | **PATCH** /events/{event_id} | Update an event
 
 
@@ -342,6 +347,20 @@ Class | Method | HTTP request | Description
  - [IncrementalIdentificationStatus](docs/IncrementalIdentificationStatus.md)
  - [Integration](docs/Integration.md)
  - [IntegrationSubintegration](docs/IntegrationSubintegration.md)
+ - [LabelSubmission](docs/LabelSubmission.md)
+ - [LabelSubmissionBulkEvent](docs/LabelSubmissionBulkEvent.md)
+ - [LabelSubmissionBulkOutcome](docs/LabelSubmissionBulkOutcome.md)
+ - [LabelSubmissionBulkRequest](docs/LabelSubmissionBulkRequest.md)
+ - [LabelSubmissionBulkResult](docs/LabelSubmissionBulkResult.md)
+ - [LabelSubmissionError](docs/LabelSubmissionError.md)
+ - [LabelSubmissionEventOutcome](docs/LabelSubmissionEventOutcome.md)
+ - [LabelSubmissionEventRequest](docs/LabelSubmissionEventRequest.md)
+ - [LabelSubmissionEventResult](docs/LabelSubmissionEventResult.md)
+ - [LabelSubmissionLabel](docs/LabelSubmissionLabel.md)
+ - [LabelSubmissionSearch](docs/LabelSubmissionSearch.md)
+ - [LabelSubmissionStatus](docs/LabelSubmissionStatus.md)
+ - [LabelSubmissionUploadDestination](docs/LabelSubmissionUploadDestination.md)
+ - [LabelSubmissionUploadRequest](docs/LabelSubmissionUploadRequest.md)
  - [LabelsInner](docs/LabelsInner.md)
  - [PluginsInner](docs/PluginsInner.md)
  - [PluginsInnerMimeTypesInner](docs/PluginsInnerMimeTypesInner.md)
