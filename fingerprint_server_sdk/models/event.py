@@ -247,7 +247,7 @@ class Event(BaseModel):
     )
     vpn_origin_country: Optional[StrictStr] = Field(
         default=None,
-        description='Country of the request (Android SDK version >= 2.4.0, iOS SDK version >= 2.9.0, JS agent >= 3.12.9 / 4.0.2), ISO 3166 format or unknown. ',
+        description='Country of the request (Android SDK version >= 2.4.0, iOS SDK version >= 2.9.0, JavaScript agent >= 3.12.9 / 4.0.2), ISO 3166 format or unknown. ',
     )
     vpn_methods: Optional[VpnMethods] = None
     high_activity_device: Optional[StrictBool] = Field(
@@ -262,7 +262,7 @@ class Event(BaseModel):
     raw_device_attributes: Optional[RawDeviceAttributes] = None
     labels: Optional[list[LabelsInner]] = Field(
         default=None,
-        description='Each label returns a prediction (true or false) for a specific use case (label field) based on a machine learning score. The machine learning score is determined by a model trained on customer data for that use case. This field is in the beta phase and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/). ',
+        description='Fraud Score predictions for this event, one item per label with an active Fraud Score model in your workspace. Each item returns a prediction (true or false) for a specific label, based on a machine learning score from a model trained on the fraud labels you submitted. Use predictions as one input to your fraud decisions, alongside your own investigation, rather than as the only basis for decisions that significantly affect your users. Available only to workspaces with Fraud Score enabled. ',
     )
     __properties: ClassVar[list[str]] = [
         'event_id',

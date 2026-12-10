@@ -48,6 +48,28 @@ from fingerprint_server_sdk.models.incremental_identification_status import (
 )
 from fingerprint_server_sdk.models.integration import Integration
 from fingerprint_server_sdk.models.integration_subintegration import IntegrationSubintegration
+from fingerprint_server_sdk.models.label_submission import LabelSubmission
+from fingerprint_server_sdk.models.label_submission_bulk_event import LabelSubmissionBulkEvent
+from fingerprint_server_sdk.models.label_submission_bulk_outcome import LabelSubmissionBulkOutcome
+from fingerprint_server_sdk.models.label_submission_bulk_request import LabelSubmissionBulkRequest
+from fingerprint_server_sdk.models.label_submission_bulk_result import LabelSubmissionBulkResult
+from fingerprint_server_sdk.models.label_submission_error import LabelSubmissionError
+from fingerprint_server_sdk.models.label_submission_event_outcome import (
+    LabelSubmissionEventOutcome,
+)
+from fingerprint_server_sdk.models.label_submission_event_request import (
+    LabelSubmissionEventRequest,
+)
+from fingerprint_server_sdk.models.label_submission_event_result import LabelSubmissionEventResult
+from fingerprint_server_sdk.models.label_submission_label import LabelSubmissionLabel
+from fingerprint_server_sdk.models.label_submission_search import LabelSubmissionSearch
+from fingerprint_server_sdk.models.label_submission_status import LabelSubmissionStatus
+from fingerprint_server_sdk.models.label_submission_upload_destination import (
+    LabelSubmissionUploadDestination,
+)
+from fingerprint_server_sdk.models.label_submission_upload_request import (
+    LabelSubmissionUploadRequest,
+)
 from fingerprint_server_sdk.models.labels_inner import LabelsInner
 from fingerprint_server_sdk.models.plugins_inner import PluginsInner
 from fingerprint_server_sdk.models.plugins_inner_mime_types_inner import PluginsInnerMimeTypesInner
