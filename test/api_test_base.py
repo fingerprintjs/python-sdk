@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from urllib.parse import urlencode
 
 from fingerprint_server_sdk import (
@@ -7,6 +9,7 @@ from fingerprint_server_sdk import (
 )
 from fingerprint_server_sdk.api.fingerprint_api import FingerprintApi
 from fingerprint_server_sdk.configuration import Region
+from test.mock_pool_manager import MockPoolManager
 
 API_KEY = '<secret-api-key>'
 REGION = Region.US
@@ -59,3 +62,26 @@ class ApiTestBase(unittest.TestCase):
     def delete_visitor_path(visitor_id, region: Region = Region.US):
         base = Configuration.get_host(region)
         return f'{base}/visitors/{visitor_id}'
+
+    @staticmethod
+    def api_path(path: str, region: Region = Region.US) -> str:
+        return f'{Configuration.get_host(region)}{path}'
+
+    @staticmethod
+    def read_mock(path: str) -> dict:
+        mock_file = Path(__file__).resolve().parent / 'mocks' / path
+        return json.loads(mock_file.read_text(encoding='utf-8'))
+
+    def mock_request(self, method: str, path: str, **kwargs) -> MockPoolManager:
+        """Install a mock pool expecting one request to `path`; kwargs go to expect_request."""
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            method,
+            self.api_path(path),
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            **kwargs,
+        )
+        return mock_pool

@@ -15,7 +15,12 @@ from fingerprint_server_sdk.api.fingerprint_api import FingerprintApi
 
 API_KEY = '<secret-api-key>'
 
-RESPONSE_BODY = b'{"event_id": "1708102555327.NLOjmg", "timestamp": 1708102555327}'
+# Valid for both Event and LabelSubmission, so every operation can deserialize it
+RESPONSE_BODY = (
+    b'{"event_id": "1708102555327.NLOjmg", "timestamp": 1708102555327, '
+    b'"source_id": "1786370416667.4gsLK5", "source_type": "server_api", '
+    b'"submitted_at": "2026-08-31T09:12:44+00:00", "status": "completed"}'
+)
 
 
 @dataclass(frozen=True)
@@ -46,6 +51,12 @@ OPERATIONS = (
         argument='visitor_id',
         prefix='/visitors/',
         call=lambda api, visitor_id: api.delete_visitor_data(visitor_id),
+    ),
+    PathParamOperation(
+        name='get_label_submission',
+        argument='source_id',
+        prefix='/label-submissions/',
+        call=lambda api, source_id: api.get_label_submission(source_id),
     ),
 )
 
