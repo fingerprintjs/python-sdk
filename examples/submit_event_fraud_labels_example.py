@@ -31,10 +31,10 @@ request = LabelSubmissionEventRequest(
 try:
     result = api_instance.submit_event_fraud_labels(request)
     # `applied` or `unchanged`
-    print(f'Submission {result.source_id}: {result.status}')
+    print(f'Submission {result.source_id}: {result.status.value}')
 except UnprocessableEntityException as e:
     # 422 carries a LabelSubmissionEventResult, not an ErrorResponse
-    for error in e.data.errors or []:
+    for error in (e.data.errors if e.data else None) or []:
         print(f'Rejected: {error.code} - {error.message}')
     exit(1)
 except ApiException as e:

@@ -22,7 +22,7 @@ source_id = os.environ['LABEL_SUBMISSION_ID']
 
 try:
     submission = api_instance.get_label_submission(source_id)
-    print(f'Submission {submission.source_id}: {submission.status}')
+    print(f'Submission {submission.source_id}: {submission.status.value}')
     print(
         f'Applied: {submission.total_applied}, unchanged: {submission.total_unchanged}, '
         f'rejected: {submission.total_rejected}, unprocessable: {submission.total_unprocessable}'
