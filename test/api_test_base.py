@@ -17,7 +17,6 @@ class ApiTestBase(unittest.TestCase):
 
     def setUp(self) -> None:
         configuration = Configuration(api_key=API_KEY, region=REGION)
-        self.integration_info = ('ii', f'fingerprint-pro-server-python-sdk/{__version__}')
         self.request_headers = {
             'Content-Type': 'application/json',
             'Authorization': f'Bearer {API_KEY}',
