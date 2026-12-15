@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -31,6 +32,7 @@ class MockPoolManager:
         response_data_file = request_config.pop('response_data_file', None)
         response_text = request_config.pop('response_text', None)
         response_headers = request_config.pop('response_headers', None)
+        expected_json_body = request_config.pop('expected_json_body', None)
 
         self._tc.maxDiff = None
         self._tc.assertEqual(request_method, args[0])
@@ -41,6 +43,9 @@ class MockPoolManager:
         self._tc.assertEqual(request_url, url)
 
         self._tc.assertEqual(set(request_config.keys()), set(kwargs.keys()))
+
+        if expected_json_body is not None:
+            self._tc.assertEqual(expected_json_body, json.loads(kwargs['body']))
 
         if 'fields' in kwargs and 'fields' in request_config:
             self._tc.assertEqual(Counter(kwargs['fields']), Counter(request_config['fields']))

@@ -25,6 +25,21 @@ from fingerprint_server_sdk.models.bot_info_identity import BotInfoIdentity
 from fingerprint_server_sdk.models.event import Event
 from fingerprint_server_sdk.models.event_search import EventSearch
 from fingerprint_server_sdk.models.event_update import EventUpdate
+from fingerprint_server_sdk.models.label_submission import LabelSubmission
+from fingerprint_server_sdk.models.label_submission_bulk_request import LabelSubmissionBulkRequest
+from fingerprint_server_sdk.models.label_submission_bulk_result import LabelSubmissionBulkResult
+from fingerprint_server_sdk.models.label_submission_event_request import (
+    LabelSubmissionEventRequest,
+)
+from fingerprint_server_sdk.models.label_submission_event_result import LabelSubmissionEventResult
+from fingerprint_server_sdk.models.label_submission_search import LabelSubmissionSearch
+from fingerprint_server_sdk.models.label_submission_status import LabelSubmissionStatus
+from fingerprint_server_sdk.models.label_submission_upload_destination import (
+    LabelSubmissionUploadDestination,
+)
+from fingerprint_server_sdk.models.label_submission_upload_request import (
+    LabelSubmissionUploadRequest,
+)
 from fingerprint_server_sdk.models.search_events_bot import SearchEventsBot
 from fingerprint_server_sdk.models.search_events_bot_info import SearchEventsBotInfo
 from fingerprint_server_sdk.models.search_events_end_parameter import SearchEventsEndParameter
@@ -42,6 +57,7 @@ from fingerprint_server_sdk.rest import RESTResponseType
 
 # Type alias for query and form parameter values
 ParamValue = Union[
+    list[LabelSubmissionStatus],
     list[BotInfoCategory],
     list[BotInfoIdentity],
     list[BotInfoConfidence],
@@ -561,6 +577,538 @@ class FingerprintApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/events/{event_id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _request_auth=_request_auth,
+        )
+
+    @validate_call
+    def get_label_submission(
+        self,
+        source_id: Annotated[
+            StrictStr,
+            Field(
+                description="The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`."
+            ),
+        ],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> LabelSubmission:
+        """Get a label submission
+
+        Gets the status of an async label submission, made through `POST /labels/bulk`, `POST /labels/upload` or the Dashboard. Submission details are retained for 30 days.  Poll until `status` is `completed` or `failed`. While the submission is `queued` or `running`, the totals and `errors` reflect the batches processed so far.  `errors` maps an event ID to the problems found with that event. Problems not tied to a single event, such as an invalid file header or a row whose event ID couldn't be read, are listed in `submission_errors`. At most 25 errors are kept for each error code, across both fields.  Error codes for events and rows: - `invalid_event_id` - the event ID isn't a valid Fingerprint event ID. - `malformed_event_id` - the event ID can't be looked up. - `unknown_event_id` - no event with this ID exists in the workspace. - `event_too_old` - the event is older than the submission allows. - `duplicate_event_id` - the event appears more than once in the submission. - `duplicate_label` - a label is set more than once for the same event, or a CSV label column appears twice. - `unsupported_client_type` - the event is from a platform Fraud Score doesn't support.  Error codes for CSV uploads only: - `file_too_large`, `too_many_rows` - the file exceeds the size or row limit. - `empty_file`, `invalid_header`, `unsupported_encoding`, `unsupported_file_format` - the file can't be read. - `unreadable_row`, `wrong_column_count`, `invalid_label_value`, `row_too_large` - a row can't be processed.  Error code for the submission as a whole: - `events_not_written` - the submission failed before all its events were written. Submit them again.  Fraud Score can also reject an event with its own error code.
+
+        :param source_id: The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+        :type source_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._get_label_submission_serialize(
+            source_id=source_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmission',
+            '403': 'ErrorResponse',
+            '404': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+    @validate_call
+    def get_label_submission_with_http_info(
+        self,
+        source_id: Annotated[
+            StrictStr,
+            Field(
+                description="The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`."
+            ),
+        ],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> ApiResponse[LabelSubmission]:
+        """Get a label submission
+
+        Gets the status of an async label submission, made through `POST /labels/bulk`, `POST /labels/upload` or the Dashboard. Submission details are retained for 30 days.  Poll until `status` is `completed` or `failed`. While the submission is `queued` or `running`, the totals and `errors` reflect the batches processed so far.  `errors` maps an event ID to the problems found with that event. Problems not tied to a single event, such as an invalid file header or a row whose event ID couldn't be read, are listed in `submission_errors`. At most 25 errors are kept for each error code, across both fields.  Error codes for events and rows: - `invalid_event_id` - the event ID isn't a valid Fingerprint event ID. - `malformed_event_id` - the event ID can't be looked up. - `unknown_event_id` - no event with this ID exists in the workspace. - `event_too_old` - the event is older than the submission allows. - `duplicate_event_id` - the event appears more than once in the submission. - `duplicate_label` - a label is set more than once for the same event, or a CSV label column appears twice. - `unsupported_client_type` - the event is from a platform Fraud Score doesn't support.  Error codes for CSV uploads only: - `file_too_large`, `too_many_rows` - the file exceeds the size or row limit. - `empty_file`, `invalid_header`, `unsupported_encoding`, `unsupported_file_format` - the file can't be read. - `unreadable_row`, `wrong_column_count`, `invalid_label_value`, `row_too_large` - a row can't be processed.  Error code for the submission as a whole: - `events_not_written` - the submission failed before all its events were written. Submit them again.  Fraud Score can also reject an event with its own error code.
+
+        :param source_id: The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+        :type source_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._get_label_submission_serialize(
+            source_id=source_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmission',
+            '403': 'ErrorResponse',
+            '404': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+    @validate_call
+    def get_label_submission_without_preload_content(
+        self,
+        source_id: Annotated[
+            StrictStr,
+            Field(
+                description="The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`."
+            ),
+        ],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> RESTResponseType:
+        """Get a label submission
+
+        Gets the status of an async label submission, made through `POST /labels/bulk`, `POST /labels/upload` or the Dashboard. Submission details are retained for 30 days.  Poll until `status` is `completed` or `failed`. While the submission is `queued` or `running`, the totals and `errors` reflect the batches processed so far.  `errors` maps an event ID to the problems found with that event. Problems not tied to a single event, such as an invalid file header or a row whose event ID couldn't be read, are listed in `submission_errors`. At most 25 errors are kept for each error code, across both fields.  Error codes for events and rows: - `invalid_event_id` - the event ID isn't a valid Fingerprint event ID. - `malformed_event_id` - the event ID can't be looked up. - `unknown_event_id` - no event with this ID exists in the workspace. - `event_too_old` - the event is older than the submission allows. - `duplicate_event_id` - the event appears more than once in the submission. - `duplicate_label` - a label is set more than once for the same event, or a CSV label column appears twice. - `unsupported_client_type` - the event is from a platform Fraud Score doesn't support.  Error codes for CSV uploads only: - `file_too_large`, `too_many_rows` - the file exceeds the size or row limit. - `empty_file`, `invalid_header`, `unsupported_encoding`, `unsupported_file_format` - the file can't be read. - `unreadable_row`, `wrong_column_count`, `invalid_label_value`, `row_too_large` - a row can't be processed.  Error code for the submission as a whole: - `events_not_written` - the submission failed before all its events were written. Submit them again.  Fraud Score can also reject an event with its own error code.
+
+        :param source_id: The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+        :type source_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._get_label_submission_serialize(
+            source_id=source_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmission',
+            '403': 'ErrorResponse',
+            '404': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        return response_data.response
+
+    def _get_label_submission_serialize(
+        self,
+        source_id: str,
+        _request_auth: Optional[dict[StrictStr, Any]],
+        _content_type: Optional[StrictStr],
+        _headers: Optional[dict[StrictStr, Any]],
+    ) -> RequestSerialized:
+
+        _collection_formats: dict[str, str] = {}
+
+        _path_params: dict[str, str] = {}
+        _query_params: list[tuple[str, ParamValue]] = []
+        _header_params: dict[str, Optional[str]] = _headers or {}
+        _form_params: list[tuple[str, ParamValue]] = []
+        _files: dict[
+            str,
+            Union[str, bytes, list[str], list[bytes], tuple[str, bytes], list[tuple[str, bytes]]],
+        ] = {}
+        _body_params: Optional[Any] = None
+
+        # process the path parameters
+        if source_id is not None:
+            _path_params['source_id'] = source_id
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(['application/json'])
+
+        # authentication setting
+        _auth_settings: list[str] = ['bearerAuth']
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/label-submissions/{source_id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _request_auth=_request_auth,
+        )
+
+    @validate_call
+    def list_label_submissions(
+        self,
+        status: Annotated[
+            Optional[list[LabelSubmissionStatus]],
+            Field(
+                description='Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. '
+            ),
+        ] = None,
+        limit: Annotated[
+            Optional[Annotated[int, Field(le=100, strict=True, ge=1)]],
+            Field(
+                description='The maximum number of results returned. Defaults to 10, and must be no more than 100.'
+            ),
+        ] = None,
+        pagination_key: Annotated[
+            Optional[StrictStr],
+            Field(
+                description='The opaque pagination key from a previous response, to get the next page of results. '
+            ),
+        ] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> LabelSubmissionSearch:
+        """List label submissions
+
+        Retrieves a collection of async label submissions, made through `POST /labels/bulk`, `POST /labels/upload` or the Dashboard. Submissions made through `POST /labels` are processed synchronously and aren't listed. Submission details are retained for 30 days.  The list omits `errors`, and omits the totals for submissions that are still `queued` or `running`. Get a single submission by `source_id` for its in-progress totals and errors.
+
+        :param status: Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported.
+        :type status: List[LabelSubmissionStatus]
+        :param limit: The maximum number of results returned. Defaults to 10, and must be no more than 100.
+        :type limit: int
+        :param pagination_key: The opaque pagination key from a previous response, to get the next page of results.
+        :type pagination_key: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._list_label_submissions_serialize(
+            status=status,
+            limit=limit,
+            pagination_key=pagination_key,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionSearch',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+    @validate_call
+    def list_label_submissions_with_http_info(
+        self,
+        status: Annotated[
+            Optional[list[LabelSubmissionStatus]],
+            Field(
+                description='Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. '
+            ),
+        ] = None,
+        limit: Annotated[
+            Optional[Annotated[int, Field(le=100, strict=True, ge=1)]],
+            Field(
+                description='The maximum number of results returned. Defaults to 10, and must be no more than 100.'
+            ),
+        ] = None,
+        pagination_key: Annotated[
+            Optional[StrictStr],
+            Field(
+                description='The opaque pagination key from a previous response, to get the next page of results. '
+            ),
+        ] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> ApiResponse[LabelSubmissionSearch]:
+        """List label submissions
+
+        Retrieves a collection of async label submissions, made through `POST /labels/bulk`, `POST /labels/upload` or the Dashboard. Submissions made through `POST /labels` are processed synchronously and aren't listed. Submission details are retained for 30 days.  The list omits `errors`, and omits the totals for submissions that are still `queued` or `running`. Get a single submission by `source_id` for its in-progress totals and errors.
+
+        :param status: Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported.
+        :type status: List[LabelSubmissionStatus]
+        :param limit: The maximum number of results returned. Defaults to 10, and must be no more than 100.
+        :type limit: int
+        :param pagination_key: The opaque pagination key from a previous response, to get the next page of results.
+        :type pagination_key: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._list_label_submissions_serialize(
+            status=status,
+            limit=limit,
+            pagination_key=pagination_key,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionSearch',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+    @validate_call
+    def list_label_submissions_without_preload_content(
+        self,
+        status: Annotated[
+            Optional[list[LabelSubmissionStatus]],
+            Field(
+                description='Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. '
+            ),
+        ] = None,
+        limit: Annotated[
+            Optional[Annotated[int, Field(le=100, strict=True, ge=1)]],
+            Field(
+                description='The maximum number of results returned. Defaults to 10, and must be no more than 100.'
+            ),
+        ] = None,
+        pagination_key: Annotated[
+            Optional[StrictStr],
+            Field(
+                description='The opaque pagination key from a previous response, to get the next page of results. '
+            ),
+        ] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> RESTResponseType:
+        """List label submissions
+
+        Retrieves a collection of async label submissions, made through `POST /labels/bulk`, `POST /labels/upload` or the Dashboard. Submissions made through `POST /labels` are processed synchronously and aren't listed. Submission details are retained for 30 days.  The list omits `errors`, and omits the totals for submissions that are still `queued` or `running`. Get a single submission by `source_id` for its in-progress totals and errors.
+
+        :param status: Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported.
+        :type status: List[LabelSubmissionStatus]
+        :param limit: The maximum number of results returned. Defaults to 10, and must be no more than 100.
+        :type limit: int
+        :param pagination_key: The opaque pagination key from a previous response, to get the next page of results.
+        :type pagination_key: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._list_label_submissions_serialize(
+            status=status,
+            limit=limit,
+            pagination_key=pagination_key,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionSearch',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        return response_data.response
+
+    def _list_label_submissions_serialize(
+        self,
+        status: Optional[list[LabelSubmissionStatus]],
+        limit: Optional[int],
+        pagination_key: Optional[str],
+        _request_auth: Optional[dict[StrictStr, Any]],
+        _content_type: Optional[StrictStr],
+        _headers: Optional[dict[StrictStr, Any]],
+    ) -> RequestSerialized:
+
+        _collection_formats: dict[str, str] = {
+            'status': 'multi',
+        }
+
+        _path_params: dict[str, str] = {}
+        _query_params: list[tuple[str, ParamValue]] = []
+        _header_params: dict[str, Optional[str]] = _headers or {}
+        _form_params: list[tuple[str, ParamValue]] = []
+        _files: dict[
+            str,
+            Union[str, bytes, list[str], list[bytes], tuple[str, bytes], list[tuple[str, bytes]]],
+        ] = {}
+        _body_params: Optional[Any] = None
+
+        # process the query parameters
+        if status is not None:
+            _query_params.append(('status', status))
+
+        # process the query parameters
+        if limit is not None:
+            _query_params.append(('limit', limit))
+
+        # process the query parameters
+        if pagination_key is not None:
+            _query_params.append(('pagination_key', pagination_key))
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(['application/json'])
+
+        # authentication setting
+        _auth_settings: list[str] = ['bearerAuth']
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/label-submissions',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -2493,6 +3041,708 @@ class FingerprintApi:
         )
 
     @validate_call
+    def start_fraud_labels_upload(
+        self,
+        label_submission_upload_request: LabelSubmissionUploadRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> LabelSubmissionUploadDestination:
+        """Start a Fraud Labels upload
+
+        Starts an asynchronous upload of Fraud Labels from a CSV file. The response contains an S3 presigned URL and the HTTP headers to send with it. Upload the file with a `PUT` request to `upload_url`, including every header in `upload_headers`. The URL is valid for 30 minutes and accepts exactly one file.  After the upload, the file is processed asynchronously. Track its progress and results with `GET /label-submissions/{source_id}`, using the `source_id` from this response.  The CSV file must be: - UTF-8 encoded and comma-separated, up to 100 MB. A larger file is deleted without being parsed, and the   submission fails with `file_too_large`. - At most 2,000,000 data rows, not counting the header. Rows beyond the limit are discarded and reported with   `too_many_rows`. - A header row whose first column is exactly `event_id`, followed by one or more label columns. Each label column   header is a label slug, for example `payment_fraud`. One of the label columns must be `non_fraud`, the confirmed   non-fraud label; a file without it fails with `invalid_header`. A label column can appear only once. - One row per event. Each label cell must be `1`, `true` or `yes` to apply the label, or `0`, `false` or `no` to   remove it, in any case. Empty cells are not allowed, and every row must set `non_fraud`.  Events can be up to 180 days old. Rows with problems are skipped and counted in `total_unprocessable`; the rest of the file is still processed.
+
+        :param label_submission_upload_request: (required)
+        :type label_submission_upload_request: LabelSubmissionUploadRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._start_fraud_labels_upload_serialize(
+            label_submission_upload_request=label_submission_upload_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionUploadDestination',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+    @validate_call
+    def start_fraud_labels_upload_with_http_info(
+        self,
+        label_submission_upload_request: LabelSubmissionUploadRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> ApiResponse[LabelSubmissionUploadDestination]:
+        """Start a Fraud Labels upload
+
+        Starts an asynchronous upload of Fraud Labels from a CSV file. The response contains an S3 presigned URL and the HTTP headers to send with it. Upload the file with a `PUT` request to `upload_url`, including every header in `upload_headers`. The URL is valid for 30 minutes and accepts exactly one file.  After the upload, the file is processed asynchronously. Track its progress and results with `GET /label-submissions/{source_id}`, using the `source_id` from this response.  The CSV file must be: - UTF-8 encoded and comma-separated, up to 100 MB. A larger file is deleted without being parsed, and the   submission fails with `file_too_large`. - At most 2,000,000 data rows, not counting the header. Rows beyond the limit are discarded and reported with   `too_many_rows`. - A header row whose first column is exactly `event_id`, followed by one or more label columns. Each label column   header is a label slug, for example `payment_fraud`. One of the label columns must be `non_fraud`, the confirmed   non-fraud label; a file without it fails with `invalid_header`. A label column can appear only once. - One row per event. Each label cell must be `1`, `true` or `yes` to apply the label, or `0`, `false` or `no` to   remove it, in any case. Empty cells are not allowed, and every row must set `non_fraud`.  Events can be up to 180 days old. Rows with problems are skipped and counted in `total_unprocessable`; the rest of the file is still processed.
+
+        :param label_submission_upload_request: (required)
+        :type label_submission_upload_request: LabelSubmissionUploadRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._start_fraud_labels_upload_serialize(
+            label_submission_upload_request=label_submission_upload_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionUploadDestination',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+    @validate_call
+    def start_fraud_labels_upload_without_preload_content(
+        self,
+        label_submission_upload_request: LabelSubmissionUploadRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> RESTResponseType:
+        """Start a Fraud Labels upload
+
+        Starts an asynchronous upload of Fraud Labels from a CSV file. The response contains an S3 presigned URL and the HTTP headers to send with it. Upload the file with a `PUT` request to `upload_url`, including every header in `upload_headers`. The URL is valid for 30 minutes and accepts exactly one file.  After the upload, the file is processed asynchronously. Track its progress and results with `GET /label-submissions/{source_id}`, using the `source_id` from this response.  The CSV file must be: - UTF-8 encoded and comma-separated, up to 100 MB. A larger file is deleted without being parsed, and the   submission fails with `file_too_large`. - At most 2,000,000 data rows, not counting the header. Rows beyond the limit are discarded and reported with   `too_many_rows`. - A header row whose first column is exactly `event_id`, followed by one or more label columns. Each label column   header is a label slug, for example `payment_fraud`. One of the label columns must be `non_fraud`, the confirmed   non-fraud label; a file without it fails with `invalid_header`. A label column can appear only once. - One row per event. Each label cell must be `1`, `true` or `yes` to apply the label, or `0`, `false` or `no` to   remove it, in any case. Empty cells are not allowed, and every row must set `non_fraud`.  Events can be up to 180 days old. Rows with problems are skipped and counted in `total_unprocessable`; the rest of the file is still processed.
+
+        :param label_submission_upload_request: (required)
+        :type label_submission_upload_request: LabelSubmissionUploadRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._start_fraud_labels_upload_serialize(
+            label_submission_upload_request=label_submission_upload_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionUploadDestination',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        return response_data.response
+
+    def _start_fraud_labels_upload_serialize(
+        self,
+        label_submission_upload_request: LabelSubmissionUploadRequest,
+        _request_auth: Optional[dict[StrictStr, Any]],
+        _content_type: Optional[StrictStr],
+        _headers: Optional[dict[StrictStr, Any]],
+    ) -> RequestSerialized:
+
+        _collection_formats: dict[str, str] = {}
+
+        _path_params: dict[str, str] = {}
+        _query_params: list[tuple[str, ParamValue]] = []
+        _header_params: dict[str, Optional[str]] = _headers or {}
+        _form_params: list[tuple[str, ParamValue]] = []
+        _files: dict[
+            str,
+            Union[str, bytes, list[str], list[bytes], tuple[str, bytes], list[tuple[str, bytes]]],
+        ] = {}
+        _body_params: Optional[Any] = None
+
+        # process the body parameter
+        if label_submission_upload_request is not None:
+            _body_params = label_submission_upload_request
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(['application/json'])
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = self.api_client.select_header_content_type(
+                ['application/json']
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: list[str] = ['bearerAuth']
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/labels/upload',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _request_auth=_request_auth,
+        )
+
+    @validate_call
+    def submit_bulk_fraud_labels(
+        self,
+        label_submission_bulk_request: LabelSubmissionBulkRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> LabelSubmissionBulkResult:
+        """Submit a batch of Fraud Labels
+
+        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
+
+        :param label_submission_bulk_request: (required)
+        :type label_submission_bulk_request: LabelSubmissionBulkRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._submit_bulk_fraud_labels_serialize(
+            label_submission_bulk_request=label_submission_bulk_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '202': 'LabelSubmissionBulkResult',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '422': 'LabelSubmissionBulkResult',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+    @validate_call
+    def submit_bulk_fraud_labels_with_http_info(
+        self,
+        label_submission_bulk_request: LabelSubmissionBulkRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> ApiResponse[LabelSubmissionBulkResult]:
+        """Submit a batch of Fraud Labels
+
+        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
+
+        :param label_submission_bulk_request: (required)
+        :type label_submission_bulk_request: LabelSubmissionBulkRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._submit_bulk_fraud_labels_serialize(
+            label_submission_bulk_request=label_submission_bulk_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '202': 'LabelSubmissionBulkResult',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '422': 'LabelSubmissionBulkResult',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+    @validate_call
+    def submit_bulk_fraud_labels_without_preload_content(
+        self,
+        label_submission_bulk_request: LabelSubmissionBulkRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> RESTResponseType:
+        """Submit a batch of Fraud Labels
+
+        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
+
+        :param label_submission_bulk_request: (required)
+        :type label_submission_bulk_request: LabelSubmissionBulkRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._submit_bulk_fraud_labels_serialize(
+            label_submission_bulk_request=label_submission_bulk_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '202': 'LabelSubmissionBulkResult',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '422': 'LabelSubmissionBulkResult',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        return response_data.response
+
+    def _submit_bulk_fraud_labels_serialize(
+        self,
+        label_submission_bulk_request: LabelSubmissionBulkRequest,
+        _request_auth: Optional[dict[StrictStr, Any]],
+        _content_type: Optional[StrictStr],
+        _headers: Optional[dict[StrictStr, Any]],
+    ) -> RequestSerialized:
+
+        _collection_formats: dict[str, str] = {}
+
+        _path_params: dict[str, str] = {}
+        _query_params: list[tuple[str, ParamValue]] = []
+        _header_params: dict[str, Optional[str]] = _headers or {}
+        _form_params: list[tuple[str, ParamValue]] = []
+        _files: dict[
+            str,
+            Union[str, bytes, list[str], list[bytes], tuple[str, bytes], list[tuple[str, bytes]]],
+        ] = {}
+        _body_params: Optional[Any] = None
+
+        # process the body parameter
+        if label_submission_bulk_request is not None:
+            _body_params = label_submission_bulk_request
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(['application/json'])
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = self.api_client.select_header_content_type(
+                ['application/json']
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: list[str] = ['bearerAuth']
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/labels/bulk',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _request_auth=_request_auth,
+        )
+
+    @validate_call
+    def submit_event_fraud_labels(
+        self,
+        label_submission_event_request: LabelSubmissionEventRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> LabelSubmissionEventResult:
+        """Submit Fraud Labels for an event
+
+        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+
+        :param label_submission_event_request: (required)
+        :type label_submission_event_request: LabelSubmissionEventRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._submit_event_fraud_labels_serialize(
+            label_submission_event_request=label_submission_event_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionEventResult',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '422': 'LabelSubmissionEventResult',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+            '503': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+    @validate_call
+    def submit_event_fraud_labels_with_http_info(
+        self,
+        label_submission_event_request: LabelSubmissionEventRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> ApiResponse[LabelSubmissionEventResult]:
+        """Submit Fraud Labels for an event
+
+        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+
+        :param label_submission_event_request: (required)
+        :type label_submission_event_request: LabelSubmissionEventRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._submit_event_fraud_labels_serialize(
+            label_submission_event_request=label_submission_event_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionEventResult',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '422': 'LabelSubmissionEventResult',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+            '503': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+    @validate_call
+    def submit_event_fraud_labels_without_preload_content(
+        self,
+        label_submission_event_request: LabelSubmissionEventRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            tuple[Annotated[StrictFloat, Field(gt=0)], Annotated[StrictFloat, Field(gt=0)]],
+        ] = None,
+        _request_auth: Optional[dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[dict[StrictStr, Any]] = None,
+    ) -> RESTResponseType:
+        """Submit Fraud Labels for an event
+
+        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+
+        :param label_submission_event_request: (required)
+        :type label_submission_event_request: LabelSubmissionEventRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :return: Returns the result object.
+        """  # noqa: E501
+
+        _param = self._submit_event_fraud_labels_serialize(
+            label_submission_event_request=label_submission_event_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+        )
+
+        _response_types_map: dict[str, Optional[str]] = {
+            '200': 'LabelSubmissionEventResult',
+            '400': 'ErrorResponse',
+            '403': 'ErrorResponse',
+            '413': 'ErrorResponse',
+            '422': 'LabelSubmissionEventResult',
+            '429': 'ErrorResponse',
+            '500': 'ErrorResponse',
+            '503': 'ErrorResponse',
+        }
+
+        response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
+        return response_data.response
+
+    def _submit_event_fraud_labels_serialize(
+        self,
+        label_submission_event_request: LabelSubmissionEventRequest,
+        _request_auth: Optional[dict[StrictStr, Any]],
+        _content_type: Optional[StrictStr],
+        _headers: Optional[dict[StrictStr, Any]],
+    ) -> RequestSerialized:
+
+        _collection_formats: dict[str, str] = {}
+
+        _path_params: dict[str, str] = {}
+        _query_params: list[tuple[str, ParamValue]] = []
+        _header_params: dict[str, Optional[str]] = _headers or {}
+        _form_params: list[tuple[str, ParamValue]] = []
+        _files: dict[
+            str,
+            Union[str, bytes, list[str], list[bytes], tuple[str, bytes], list[tuple[str, bytes]]],
+        ] = {}
+        _body_params: Optional[Any] = None
+
+        # process the body parameter
+        if label_submission_event_request is not None:
+            _body_params = label_submission_event_request
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(['application/json'])
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = self.api_client.select_header_content_type(
+                ['application/json']
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: list[str] = ['bearerAuth']
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/labels',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _request_auth=_request_auth,
+        )
+
+    @validate_call
     def update_event(
         self,
         event_id: Annotated[
@@ -2513,7 +3763,7 @@ class FingerprintApi:
     ) -> None:
         """Update an event
 
-        Change information in existing events specified by `event_id` or *flag suspicious events*.  When an event is created, it can be assigned `linked_id` and `tags` submitted through the JS agent parameters.  This information might not have been available on the client initially, so the Server API permits updating these attributes after the fact.  **Warning** You can only update events created within the last 10 days. Updating an older event returns HTTP 400 with the message `event is too old to be updated (> 10 days)`, even if your plan retains events for longer.  **Warning** Events created by the Automation Intelligence API (`POST /edge`) cannot be updated. Updating them returns HTTP 400.  **Warning** Trying to update an event immediately after creation may temporarily result in an  error (HTTP 409 Conflict. The event is not mutable yet.) as the event is fully propagated across our systems. In such a case, simply retry the request.
+        Change information in existing events specified by `event_id` or *flag suspicious events*.  When an event is created, it can be assigned `linked_id` and `tags` submitted through the JavaScript agent parameters. This information might not have been available on the client initially, so the Server API permits updating these attributes after the fact.  **Warning** You can only update events created within the last 10 days. Updating an older event returns HTTP 400 with the message `event is too old to be updated (> 10 days)`, even if your plan retains events for longer.  **Warning** Events created by the Automation Intelligence API (`POST /edge`) cannot be updated. Updating them returns HTTP 400.  **Warning** Trying to update an event immediately after creation may temporarily result in an  error (HTTP 409 Conflict. The event is not mutable yet.) as the event is fully propagated across our systems. In such a case, simply retry the request.
 
         :param event_id: The unique event [identifier](https://docs.fingerprint.com/reference/js-agent-get-function#event_id). (required)
         :type event_id: str
@@ -2581,7 +3831,7 @@ class FingerprintApi:
     ) -> ApiResponse[None]:
         """Update an event
 
-        Change information in existing events specified by `event_id` or *flag suspicious events*.  When an event is created, it can be assigned `linked_id` and `tags` submitted through the JS agent parameters.  This information might not have been available on the client initially, so the Server API permits updating these attributes after the fact.  **Warning** You can only update events created within the last 10 days. Updating an older event returns HTTP 400 with the message `event is too old to be updated (> 10 days)`, even if your plan retains events for longer.  **Warning** Events created by the Automation Intelligence API (`POST /edge`) cannot be updated. Updating them returns HTTP 400.  **Warning** Trying to update an event immediately after creation may temporarily result in an  error (HTTP 409 Conflict. The event is not mutable yet.) as the event is fully propagated across our systems. In such a case, simply retry the request.
+        Change information in existing events specified by `event_id` or *flag suspicious events*.  When an event is created, it can be assigned `linked_id` and `tags` submitted through the JavaScript agent parameters. This information might not have been available on the client initially, so the Server API permits updating these attributes after the fact.  **Warning** You can only update events created within the last 10 days. Updating an older event returns HTTP 400 with the message `event is too old to be updated (> 10 days)`, even if your plan retains events for longer.  **Warning** Events created by the Automation Intelligence API (`POST /edge`) cannot be updated. Updating them returns HTTP 400.  **Warning** Trying to update an event immediately after creation may temporarily result in an  error (HTTP 409 Conflict. The event is not mutable yet.) as the event is fully propagated across our systems. In such a case, simply retry the request.
 
         :param event_id: The unique event [identifier](https://docs.fingerprint.com/reference/js-agent-get-function#event_id). (required)
         :type event_id: str
@@ -2649,7 +3899,7 @@ class FingerprintApi:
     ) -> RESTResponseType:
         """Update an event
 
-        Change information in existing events specified by `event_id` or *flag suspicious events*.  When an event is created, it can be assigned `linked_id` and `tags` submitted through the JS agent parameters.  This information might not have been available on the client initially, so the Server API permits updating these attributes after the fact.  **Warning** You can only update events created within the last 10 days. Updating an older event returns HTTP 400 with the message `event is too old to be updated (> 10 days)`, even if your plan retains events for longer.  **Warning** Events created by the Automation Intelligence API (`POST /edge`) cannot be updated. Updating them returns HTTP 400.  **Warning** Trying to update an event immediately after creation may temporarily result in an  error (HTTP 409 Conflict. The event is not mutable yet.) as the event is fully propagated across our systems. In such a case, simply retry the request.
+        Change information in existing events specified by `event_id` or *flag suspicious events*.  When an event is created, it can be assigned `linked_id` and `tags` submitted through the JavaScript agent parameters. This information might not have been available on the client initially, so the Server API permits updating these attributes after the fact.  **Warning** You can only update events created within the last 10 days. Updating an older event returns HTTP 400 with the message `event is too old to be updated (> 10 days)`, even if your plan retains events for longer.  **Warning** Events created by the Automation Intelligence API (`POST /edge`) cannot be updated. Updating them returns HTTP 400.  **Warning** Trying to update an event immediately after creation may temporarily result in an  error (HTTP 409 Conflict. The event is not mutable yet.) as the event is fully propagated across our systems. In such a case, simply retry the request.
 
         :param event_id: The unique event [identifier](https://docs.fingerprint.com/reference/js-agent-get-function#event_id). (required)
         :type event_id: str

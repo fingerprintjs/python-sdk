@@ -1,0 +1,346 @@
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+
+from fingerprint_server_sdk import (
+    BadRequestException,
+    BotInfoCategory,
+    BotInfoConfidence,
+    BotInfoIdentity,
+    Configuration,
+    ErrorCode,
+    ErrorResponse,
+    Event,
+    EventSearch,
+    ForbiddenException,
+    GatewayTimeoutException,
+    SearchEventsBot,
+    SearchEventsBotInfo,
+    SearchEventsIncrementalIdentificationStatus,
+    SearchEventsRareDevicePercentileBucket,
+    SearchEventsSdkPlatform,
+    SearchEventsSource,
+    SearchEventsVpnConfidence,
+    ServiceException,
+    TooManyRequestsException,
+)
+from fingerprint_server_sdk.configuration import Region
+from test.api_test_base import ApiTestBase
+from test.mock_pool_manager import MockPoolManager
+
+
+class TestEvents(ApiTestBase):
+    """Unit tests for /events"""
+
+    @staticmethod
+    def get_search_events_path(params: dict, region: Region = Region.US):
+        base = Configuration.get_host(region)
+        url = f'{base}/events'
+        if not params:
+            return url
+
+        query_param_pairs: list[tuple[str, str]] = []
+        for k, v in params.items():
+            if v is None:
+                continue
+            if isinstance(v, (list, tuple)):
+                for item in v:
+                    if item is None:
+                        continue
+                    query_param_pairs.append((k, str(item)))
+            else:
+                query_param_pairs.append((k, str(v)))
+
+        return f'{url}?{urlencode(query_param_pairs, doseq=True)}' if query_param_pairs else url
+
+    def test_search_events(self) -> None:
+        """Test case for search_events
+
+        Search events
+        """
+        params = {'limit': 2}
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_data_file='events/search/get_event_search_200.json',
+        )
+        event_response = self.api.search_events(**params)
+        self.assertIsInstance(event_response, EventSearch)
+        self.assertIs(event_response.events[0].compromised_device_integrity, False)
+
+    def test_search_events_compromised_device_integrity_false(self) -> None:
+        """Test case for search_events with `compromised_device_integrity=False` filter"""
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path({'compromised_device_integrity': 'false'}),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_data_file='events/search/get_event_search_200.json',
+        )
+        event_response = self.api.search_events(compromised_device_integrity=False)
+        self.assertIsInstance(event_response, EventSearch)
+        self.assertEqual(len(event_response.events), 1)
+        first_event = event_response.events[0]
+        self.assertIsInstance(first_event, Event)
+        self.assertEqual(first_event.event_id, '1708102555327.NLOjmg')
+
+    def test_search_events_all_params(self) -> None:
+        """Test case for search_events with all available parameters"""
+        end = datetime.now(tz=timezone.utc)
+        api_params = {
+            'limit': 1,
+            'pagination_key': '1741187431959',
+            'high_recall_id': 'testHighRecallId',
+            'bot': SearchEventsBot.GOOD,
+            'ip_address': '192.168.0.1/32',
+            'asn': 'testAsn',
+            'linked_id': 'some_id',
+            'url': 'https://example.com/page',
+            'bundle_id': 'com.example.bundleId',
+            'package_name': 'com.example',
+            'origin': 'https://example.com',
+            'start': 1582299576511,
+            'end': end,
+            'reverse': True,
+            'suspect': False,
+            'vpn': True,
+            'virtual_machine': True,
+            'tampering': True,
+            'anti_detect_browser': True,
+            'incognito': True,
+            'privacy_settings': True,
+            'jailbroken': True,
+            'frida': True,
+            'factory_reset': True,
+            'cloned_app': True,
+            'emulator': True,
+            'root_apps': True,
+            'vpn_confidence': SearchEventsVpnConfidence.MEDIUM,
+            'min_suspect_score': 0.5,
+            'developer_tools': True,
+            'location_spoofing': True,
+            'mitm_attack': True,
+            'rare_device': True,
+            'rare_device_percentile_bucket': SearchEventsRareDevicePercentileBucket.P99_DOT_9_PLUS,
+            'proxy': True,
+            'sdk_version': 'testSdkVersion',
+            'sdk_platform': SearchEventsSdkPlatform.JS,
+            'environment': ['env1', 'env2'],
+            'proximity_id': 'testProximityId',
+            'total_hits': 10,
+            'tor_node': True,
+            'incremental_identification_status': (
+                SearchEventsIncrementalIdentificationStatus.PARTIALLY_COMPLETED
+            ),
+            'simulator': True,
+            'bot_info': SearchEventsBotInfo.ALL,
+            'bot_info_category': [BotInfoCategory.AI_AGENT, BotInfoCategory.SECURITY],
+            'bot_info_identity': [BotInfoIdentity.SPOOFED],
+            'bot_info_confidence': [BotInfoConfidence.HIGH, BotInfoConfidence.MEDIUM],
+            'bot_info_provider': ['provider'],
+            'bot_info_name': ['name1', 'name2'],
+            'source': [SearchEventsSource.EDGE],
+            'active_call': True,
+            'compromised_device_integrity': True,
+        }
+        # URL params use serialized values (enum.value, lowercase bool) in API definition order
+        url_params = {
+            'limit': 1,
+            'pagination_key': '1741187431959',
+            'high_recall_id': 'testHighRecallId',
+            'bot': 'good',
+            'bot_info': 'all',
+            'bot_info_category': ['ai_agent', 'security'],
+            'bot_info_identity': ['spoofed'],
+            'bot_info_confidence': ['high', 'medium'],
+            'bot_info_provider': ['provider'],
+            'bot_info_name': ['name1', 'name2'],
+            'ip_address': '192.168.0.1/32',
+            'asn': 'testAsn',
+            'linked_id': 'some_id',
+            'url': 'https://example.com/page',
+            'bundle_id': 'com.example.bundleId',
+            'package_name': 'com.example',
+            'origin': 'https://example.com',
+            'start': 1582299576511,
+            'end': end.isoformat(),
+            'reverse': 'true',
+            'suspect': 'false',
+            'vpn': 'true',
+            'virtual_machine': 'true',
+            'tampering': 'true',
+            'anti_detect_browser': 'true',
+            'incognito': 'true',
+            'privacy_settings': 'true',
+            'jailbroken': 'true',
+            'frida': 'true',
+            'factory_reset': 'true',
+            'cloned_app': 'true',
+            'emulator': 'true',
+            'root_apps': 'true',
+            'vpn_confidence': 'medium',
+            'min_suspect_score': 0.5,
+            'developer_tools': 'true',
+            'location_spoofing': 'true',
+            'mitm_attack': 'true',
+            'rare_device': 'true',
+            'rare_device_percentile_bucket': 'p99.9+',
+            'proxy': 'true',
+            'sdk_version': 'testSdkVersion',
+            'sdk_platform': 'js',
+            'environment': ['env1', 'env2'],
+            'proximity_id': 'testProximityId',
+            'total_hits': 10,
+            'tor_node': 'true',
+            'incremental_identification_status': 'partially_completed',
+            'simulator': 'true',
+            'source': ['edge'],
+            'active_call': 'true',
+            'compromised_device_integrity': 'true',
+        }
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(url_params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_data_file='events/search/get_event_search_200.json',
+        )
+        event_response = self.api.search_events(**api_params)
+        self.assertIsInstance(event_response, EventSearch)
+
+    def test_search_events_bad_request(self) -> None:
+        """Test case for search_events with 400 Bad Request response"""
+        params = {'limit': 99}
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_status_code=400,
+            response_data_file='errors/400_request_body_invalid.json',
+        )
+
+        with self.assertRaises(BadRequestException) as context:
+            self.api.search_events(**params)
+
+        self.assertEqual(context.exception.status, 400)
+        self.assertIsInstance(context.exception.data, ErrorResponse)
+        self.assertEqual(context.exception.data.error.code, ErrorCode.REQUEST_CANNOT_BE_PARSED)
+
+    def test_search_events_forbidden(self) -> None:
+        """Test case for search_events with 403 Forbidden response"""
+        params = {'limit': 2}
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_status_code=403,
+            response_data_file='errors/403_secret_api_key_required.json',
+        )
+
+        with self.assertRaises(ForbiddenException) as context:
+            self.api.search_events(**params)
+
+        self.assertEqual(context.exception.status, 403)
+        self.assertIsInstance(context.exception.data, ErrorResponse)
+        self.assertEqual(context.exception.data.error.code, ErrorCode.SECRET_API_KEY_REQUIRED)
+
+    def test_search_events_too_many_requests(self) -> None:
+        """Test case for search_events with 429 Too Many Requests response"""
+        params = {'limit': 2}
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_status_code=429,
+            response_data_file='errors/429_too_many_search_requests.json',
+            response_headers={'Retry-After': '5'},
+        )
+
+        with self.assertRaises(TooManyRequestsException) as context:
+            self.api.search_events(**params)
+
+        self.assertEqual(context.exception.status, 429)
+        self.assertIsInstance(context.exception.data, ErrorResponse)
+        self.assertEqual(context.exception.data.error.code, ErrorCode.TOO_MANY_REQUESTS)
+
+    def test_search_events_service_unavailable(self) -> None:
+        """Test case for search_events with 503 Service Unavailable response"""
+        params = {'limit': 2}
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_status_code=503,
+            response_data_file='errors/503_service_unavailable.json',
+        )
+
+        with self.assertRaises(ServiceException) as context:
+            self.api.search_events(**params)
+
+        self.assertNotIsInstance(context.exception, GatewayTimeoutException)
+        self.assertEqual(context.exception.status, 503)
+        self.assertIsInstance(context.exception.data, ErrorResponse)
+        self.assertEqual(context.exception.data.error.code, ErrorCode.SERVICE_UNAVAILABLE)
+
+    def test_search_events_gateway_timeout(self) -> None:
+        """Test case for search_events with 504 Gateway Timeout response"""
+        params = {'limit': 2}
+
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        mock_pool.expect_request(
+            'GET',
+            self.get_search_events_path(params),
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_status_code=504,
+            response_data_file='errors/504_search_timeout_exceeded.json',
+        )
+
+        with self.assertRaises(GatewayTimeoutException) as context:
+            self.api.search_events(**params)
+
+        self.assertEqual(context.exception.status, 504)
+        self.assertIsInstance(context.exception.data, ErrorResponse)
+        self.assertEqual(context.exception.data.error.code, ErrorCode.FAILED)

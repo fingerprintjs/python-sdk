@@ -224,6 +224,47 @@ except ApiException as e:
 
 To learn more, refer to example located in [examples/update_event_example.py](examples/update_event_example.py).
 
+## Fraud Labels
+
+Use `submit_event_fraud_labels` to apply or remove Fraud Labels on a single event. The event must be no more than 30 days old.
+
+```python
+import os
+
+import fingerprint_server_sdk
+from fingerprint_server_sdk import (
+    LabelSubmissionEventRequest,
+    LabelSubmissionLabel,
+    UnprocessableEntityException,
+)
+from fingerprint_server_sdk.configuration import Region
+
+configuration = fingerprint_server_sdk.Configuration(
+    api_key = os.environ["SECRET_API_KEY"],
+    region = Region.US
+)
+api_instance = fingerprint_server_sdk.FingerprintApi(configuration)
+
+request = LabelSubmissionEventRequest(
+    event_id='<event_id>',
+    labels=[
+        LabelSubmissionLabel(label='payment_fraud', state=True),
+        LabelSubmissionLabel(label='non_fraud', state=False),
+    ],
+)
+
+try:
+    result = api_instance.submit_event_fraud_labels(request)
+    # `applied` or `unchanged`
+    print(f'Submission {result.source_id}: {result.status.value}')
+except UnprocessableEntityException as e:
+    # A rejected submission returns a `LabelSubmissionEventResult`, not an `ErrorResponse`
+    for error in (e.data.errors if e.data else None) or []:
+        print(f'Rejected: {error.code} - {error.message}')
+```
+
+To label many events at once, use `submit_bulk_fraud_labels` or upload a CSV file with `start_fraud_labels_upload`. Both are processed asynchronously; track their progress with `get_label_submission`. See the `examples` directory: [submit_event_fraud_labels_example.py](examples/submit_event_fraud_labels_example.py), [submit_bulk_fraud_labels_example.py](examples/submit_bulk_fraud_labels_example.py), [start_fraud_labels_upload_example.py](examples/start_fraud_labels_upload_example.py), [get_label_submission_example.py](examples/get_label_submission_example.py) and [list_label_submissions_example.py](examples/list_label_submissions_example.py).
+
 ## Sealed results
 
 This SDK provides utility methods for decoding [sealed results](https://dev.fingerprint.com/docs/sealed-client-results).
@@ -305,7 +346,12 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *FingerprintApi* | [**delete_visitor_data**](docs/FingerprintApi.md#delete_visitor_data) | **DELETE** /visitors/{visitor_id} | Delete a visitor ID
 *FingerprintApi* | [**get_event**](docs/FingerprintApi.md#get_event) | **GET** /events/{event_id} | Get an event by event ID
+*FingerprintApi* | [**get_label_submission**](docs/FingerprintApi.md#get_label_submission) | **GET** /label-submissions/{source_id} | Get a label submission
+*FingerprintApi* | [**list_label_submissions**](docs/FingerprintApi.md#list_label_submissions) | **GET** /label-submissions | List label submissions
 *FingerprintApi* | [**search_events**](docs/FingerprintApi.md#search_events) | **GET** /events | Search events
+*FingerprintApi* | [**start_fraud_labels_upload**](docs/FingerprintApi.md#start_fraud_labels_upload) | **POST** /labels/upload | Start a Fraud Labels upload
+*FingerprintApi* | [**submit_bulk_fraud_labels**](docs/FingerprintApi.md#submit_bulk_fraud_labels) | **POST** /labels/bulk | Submit a batch of Fraud Labels
+*FingerprintApi* | [**submit_event_fraud_labels**](docs/FingerprintApi.md#submit_event_fraud_labels) | **POST** /labels | Submit Fraud Labels for an event
 *FingerprintApi* | [**update_event**](docs/FingerprintApi.md#update_event) | **PATCH** /events/{event_id} | Update an event
 
 
@@ -342,6 +388,20 @@ Class | Method | HTTP request | Description
  - [IncrementalIdentificationStatus](docs/IncrementalIdentificationStatus.md)
  - [Integration](docs/Integration.md)
  - [IntegrationSubintegration](docs/IntegrationSubintegration.md)
+ - [LabelSubmission](docs/LabelSubmission.md)
+ - [LabelSubmissionBulkEvent](docs/LabelSubmissionBulkEvent.md)
+ - [LabelSubmissionBulkOutcome](docs/LabelSubmissionBulkOutcome.md)
+ - [LabelSubmissionBulkRequest](docs/LabelSubmissionBulkRequest.md)
+ - [LabelSubmissionBulkResult](docs/LabelSubmissionBulkResult.md)
+ - [LabelSubmissionError](docs/LabelSubmissionError.md)
+ - [LabelSubmissionEventOutcome](docs/LabelSubmissionEventOutcome.md)
+ - [LabelSubmissionEventRequest](docs/LabelSubmissionEventRequest.md)
+ - [LabelSubmissionEventResult](docs/LabelSubmissionEventResult.md)
+ - [LabelSubmissionLabel](docs/LabelSubmissionLabel.md)
+ - [LabelSubmissionSearch](docs/LabelSubmissionSearch.md)
+ - [LabelSubmissionStatus](docs/LabelSubmissionStatus.md)
+ - [LabelSubmissionUploadDestination](docs/LabelSubmissionUploadDestination.md)
+ - [LabelSubmissionUploadRequest](docs/LabelSubmissionUploadRequest.md)
  - [LabelsInner](docs/LabelsInner.md)
  - [PluginsInner](docs/PluginsInner.md)
  - [PluginsInnerMimeTypesInner](docs/PluginsInnerMimeTypesInner.md)

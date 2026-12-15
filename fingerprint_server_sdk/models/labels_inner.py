@@ -28,6 +28,10 @@ class LabelsInner(BaseModel):
     """
 
     label: StrictStr = Field(description='Customer-facing label name defined by the customer.')
+    category: Optional[StrictStr] = Field(
+        default=None,
+        description='The fraud category of the label, chosen when the label was created, for example `payment_fraud` or `account_takeover`.',
+    )
     prediction: Optional[StrictBool] = None
     ml_score: Optional[
         Union[
@@ -35,7 +39,27 @@ class LabelsInner(BaseModel):
             Annotated[int, Field(le=1, strict=True, ge=0)],
         ]
     ] = Field(default=None, description='Raw model score between 0 and 1.')
-    __properties: ClassVar[list[str]] = ['label', 'prediction', 'ml_score']
+    version: Optional[StrictStr] = Field(
+        default=None,
+        description='The version of the model that produced this prediction. Each label has a separate model for each platform (web, iOS and Android) with its own version, so compare versions only for the same label and platform.',
+    )
+    threshold: Optional[
+        Union[
+            Annotated[float, Field(le=1, strict=True, ge=0)],
+            Annotated[int, Field(le=1, strict=True, ge=0)],
+        ]
+    ] = Field(
+        default=None,
+        description='The threshold this prediction used. `prediction` is `true` when `ml_score` is greater than or equal to `threshold`. You can change the threshold for each label in the Dashboard.',
+    )
+    __properties: ClassVar[list[str]] = [
+        'label',
+        'category',
+        'prediction',
+        'ml_score',
+        'version',
+        'threshold',
+    ]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,8 +112,11 @@ class LabelsInner(BaseModel):
         _obj = cls.model_validate(
             {
                 'label': obj.get('label'),
+                'category': obj.get('category'),
                 'prediction': obj.get('prediction'),
                 'ml_score': obj.get('ml_score'),
+                'version': obj.get('version'),
+                'threshold': obj.get('threshold'),
             }
         )
         return _obj
