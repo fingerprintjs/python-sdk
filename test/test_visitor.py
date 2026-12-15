@@ -1,17 +1,24 @@
 from fingerprint_server_sdk import (
     BadRequestException,
+    Configuration,
     ErrorCode,
     ErrorResponse,
     ForbiddenException,
     NotFoundException,
     TooManyRequestsException,
 )
+from fingerprint_server_sdk.configuration import Region
 from test.api_test_base import ApiTestBase
 from test.mock_pool_manager import MockPoolManager
 
 
 class TestVisitor(ApiTestBase):
     """Unit tests for /visitors/{visitor_id}"""
+
+    @staticmethod
+    def delete_visitor_path(visitor_id, region: Region = Region.US):
+        base = Configuration.get_host(region)
+        return f'{base}/visitors/{visitor_id}'
 
     def test_delete_visitor_data(self) -> None:
         """Test case for delete_visitor_data

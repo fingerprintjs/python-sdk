@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fingerprint_server_sdk import (
     BadRequestException,
+    Configuration,
     ConflictException,
     ErrorCode,
     ErrorResponse,
@@ -14,12 +15,18 @@ from fingerprint_server_sdk import (
     ServiceException,
     TooManyRequestsException,
 )
+from fingerprint_server_sdk.configuration import Region
 from test.api_test_base import ApiTestBase
 from test.mock_pool_manager import MockPoolManager
 
 
 class TestEvent(ApiTestBase):
     """Unit tests for /events/{event_id}"""
+
+    @staticmethod
+    def get_event_path(event_id, region: Region = Region.US):
+        base = Configuration.get_host(region)
+        return f'{base}/events/{event_id}'
 
     def test_get_event(self) -> None:
         """Test case for get_event

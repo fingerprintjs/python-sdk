@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 
 from fingerprint_server_sdk import (
     BadRequestException,
     BotInfoCategory,
     BotInfoConfidence,
     BotInfoIdentity,
+    Configuration,
     ErrorCode,
     ErrorResponse,
     Event,
@@ -21,12 +23,34 @@ from fingerprint_server_sdk import (
     ServiceException,
     TooManyRequestsException,
 )
+from fingerprint_server_sdk.configuration import Region
 from test.api_test_base import ApiTestBase
 from test.mock_pool_manager import MockPoolManager
 
 
 class TestEvents(ApiTestBase):
     """Unit tests for /events"""
+
+    @staticmethod
+    def get_search_events_path(params: dict, region: Region = Region.US):
+        base = Configuration.get_host(region)
+        url = f'{base}/events'
+        if not params:
+            return url
+
+        query_param_pairs: list[tuple[str, str]] = []
+        for k, v in params.items():
+            if v is None:
+                continue
+            if isinstance(v, (list, tuple)):
+                for item in v:
+                    if item is None:
+                        continue
+                    query_param_pairs.append((k, str(item)))
+            else:
+                query_param_pairs.append((k, str(v)))
+
+        return f'{url}?{urlencode(query_param_pairs, doseq=True)}' if query_param_pairs else url
 
     def test_search_events(self) -> None:
         """Test case for search_events
