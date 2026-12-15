@@ -259,7 +259,7 @@ try:
     print(f'Submission {result.source_id}: {result.status}')
 except UnprocessableEntityException as e:
     # A rejected submission returns a `LabelSubmissionEventResult`, not an `ErrorResponse`
-    for error in e.data.errors or []:
+    for error in (e.data.errors if e.data else None) or []:
         print(f'Rejected: {error.code} - {error.message}')
 ```
 

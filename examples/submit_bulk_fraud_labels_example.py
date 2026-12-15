@@ -39,7 +39,7 @@ try:
     print(f'Queued submission: {result.source_id}')
 except UnprocessableEntityException as e:
     # 422 carries a LabelSubmissionBulkResult, errors are keyed by event ID
-    for event_id, errors in (e.data.errors or {}).items():
+    for event_id, errors in ((e.data.errors if e.data else None) or {}).items():
         for error in errors:
             print(f'Rejected {event_id}: {error.code} - {error.message}')
     exit(1)
