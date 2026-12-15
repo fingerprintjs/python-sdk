@@ -3,10 +3,12 @@ from fingerprint_server_sdk import (
     BadRequestException,
     ErrorCode,
     ErrorResponse,
+    ForbiddenException,
     LabelSubmissionEventOutcome,
     LabelSubmissionEventRequest,
     LabelSubmissionEventResult,
     ServiceException,
+    TooManyRequestsException,
     UnprocessableEntityException,
 )
 from test.api_test_base import ApiTestBase
@@ -77,3 +79,30 @@ class TestLabels(ApiTestBase):
             self.api.submit_event_fraud_labels(self.request)
 
         self.assertEqual(ErrorCode.SERVICE_UNAVAILABLE, context.exception.data.error.code)
+
+    def test_submit_event_fraud_labels_forbidden(self) -> None:
+        self._expect(403, 'errors/403_feature_not_enabled.json')
+
+        with self.assertRaises(ForbiddenException) as context:
+            self.api.submit_event_fraud_labels(self.request)
+
+        self.assertEqual(403, context.exception.status)
+        self.assertEqual(ErrorCode.FEATURE_NOT_ENABLED, context.exception.data.error.code)
+
+    def test_submit_event_fraud_labels_too_many_requests(self) -> None:
+        self._expect(429, 'errors/429_too_many_requests.json')
+
+        with self.assertRaises(TooManyRequestsException) as context:
+            self.api.submit_event_fraud_labels(self.request)
+
+        self.assertEqual(429, context.exception.status)
+        self.assertEqual(ErrorCode.TOO_MANY_REQUESTS, context.exception.data.error.code)
+
+    def test_submit_event_fraud_labels_internal_server_error(self) -> None:
+        self._expect(500, 'errors/500_internal_server_error.json')
+
+        with self.assertRaises(ServiceException) as context:
+            self.api.submit_event_fraud_labels(self.request)
+
+        self.assertEqual(500, context.exception.status)
+        self.assertEqual(ErrorCode.FAILED, context.exception.data.error.code)

@@ -3,9 +3,11 @@ from fingerprint_server_sdk import (
     BadRequestException,
     ErrorCode,
     ErrorResponse,
+    ForbiddenException,
     LabelSubmissionBulkOutcome,
     LabelSubmissionBulkRequest,
     LabelSubmissionBulkResult,
+    ServiceException,
     TooManyRequestsException,
     UnprocessableEntityException,
 )
@@ -78,3 +80,21 @@ class TestLabelsBulk(ApiTestBase):
             self.api.submit_bulk_fraud_labels(self.request)
 
         self.assertEqual(ErrorCode.TOO_MANY_REQUESTS, context.exception.data.error.code)
+
+    def test_submit_bulk_fraud_labels_forbidden(self) -> None:
+        self._expect(403, 'errors/403_feature_not_enabled.json')
+
+        with self.assertRaises(ForbiddenException) as context:
+            self.api.submit_bulk_fraud_labels(self.request)
+
+        self.assertEqual(403, context.exception.status)
+        self.assertEqual(ErrorCode.FEATURE_NOT_ENABLED, context.exception.data.error.code)
+
+    def test_submit_bulk_fraud_labels_internal_server_error(self) -> None:
+        self._expect(500, 'errors/500_internal_server_error.json')
+
+        with self.assertRaises(ServiceException) as context:
+            self.api.submit_bulk_fraud_labels(self.request)
+
+        self.assertEqual(500, context.exception.status)
+        self.assertEqual(ErrorCode.FAILED, context.exception.data.error.code)

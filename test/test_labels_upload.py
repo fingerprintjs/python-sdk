@@ -6,6 +6,8 @@ from fingerprint_server_sdk import (
     ForbiddenException,
     LabelSubmissionUploadDestination,
     LabelSubmissionUploadRequest,
+    ServiceException,
+    TooManyRequestsException,
 )
 from test.api_test_base import ApiTestBase
 
@@ -65,3 +67,21 @@ class TestLabelsUpload(ApiTestBase):
             self.api.start_fraud_labels_upload(self.request)
 
         self.assertEqual(ErrorCode.FEATURE_NOT_ENABLED, context.exception.data.error.code)
+
+    def test_start_fraud_labels_upload_too_many_requests(self) -> None:
+        self._expect(429, 'errors/429_too_many_requests.json')
+
+        with self.assertRaises(TooManyRequestsException) as context:
+            self.api.start_fraud_labels_upload(self.request)
+
+        self.assertEqual(429, context.exception.status)
+        self.assertEqual(ErrorCode.TOO_MANY_REQUESTS, context.exception.data.error.code)
+
+    def test_start_fraud_labels_upload_internal_server_error(self) -> None:
+        self._expect(500, 'errors/500_internal_server_error.json')
+
+        with self.assertRaises(ServiceException) as context:
+            self.api.start_fraud_labels_upload(self.request)
+
+        self.assertEqual(500, context.exception.status)
+        self.assertEqual(ErrorCode.FAILED, context.exception.data.error.code)

@@ -8,6 +8,7 @@ from fingerprint_server_sdk import (
     LabelSubmissionSearch,
     LabelSubmissionStatus,
     ServiceException,
+    TooManyRequestsException,
 )
 from test.api_test_base import ApiTestBase
 
@@ -79,3 +80,12 @@ class TestLabelSubmissions(ApiTestBase):
             self.api.list_label_submissions()
 
         self.assertEqual(500, context.exception.status)
+
+    def test_list_label_submissions_too_many_requests(self) -> None:
+        self._expect(429, 'errors/429_too_many_requests.json')
+
+        with self.assertRaises(TooManyRequestsException) as context:
+            self.api.list_label_submissions()
+
+        self.assertEqual(429, context.exception.status)
+        self.assertEqual(ErrorCode.TOO_MANY_REQUESTS, context.exception.data.error.code)
