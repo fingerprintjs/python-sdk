@@ -1,5 +1,4 @@
 import unittest
-from urllib.parse import urlencode
 
 from fingerprint_server_sdk import (
     Configuration,
@@ -13,7 +12,7 @@ REGION = Region.US
 
 
 class ApiTestBase(unittest.TestCase):
-    """Shared setup and path helpers for FingerprintApi unit tests"""
+    """Shared setup for FingerprintApi unit tests"""
 
     def setUp(self) -> None:
         configuration = Configuration(api_key=API_KEY, region=REGION)
@@ -27,34 +26,3 @@ class ApiTestBase(unittest.TestCase):
 
     def tearDown(self) -> None:
         del self.api
-
-    @staticmethod
-    def get_event_path(event_id, region: Region = Region.US):
-        base = Configuration.get_host(region)
-        return f'{base}/events/{event_id}'
-
-    @staticmethod
-    def get_search_events_path(params: dict, region: Region = Region.US):
-        base = Configuration.get_host(region)
-        url = f'{base}/events'
-        if not params:
-            return url
-
-        query_param_pairs: list[tuple[str, str]] = []
-        for k, v in params.items():
-            if v is None:
-                continue
-            if isinstance(v, (list, tuple)):
-                for item in v:
-                    if item is None:
-                        continue
-                    query_param_pairs.append((k, str(item)))
-            else:
-                query_param_pairs.append((k, str(v)))
-
-        return f'{url}?{urlencode(query_param_pairs, doseq=True)}' if query_param_pairs else url
-
-    @staticmethod
-    def delete_visitor_path(visitor_id, region: Region = Region.US):
-        base = Configuration.get_host(region)
-        return f'{base}/visitors/{visitor_id}'
