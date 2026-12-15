@@ -4,5 +4,10 @@
   "initialVersions": {
     "@fingerprint/python-sdk": "9.10.0"
   },
-  "changesets": []
+  "changesets": [
+    "constant-time-webhook-signature",
+    "label-submissions-async",
+    "labels-endpoint",
+    "labels-smart-signal-fields"
+  ]
 }

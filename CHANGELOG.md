@@ -1,5 +1,17 @@
 # Fingerprint Pro Server Python SDK
 
+## 9.11.0-rc.0
+
+### Minor Changes
+
+- **labels**: Add `POST /labels/bulk` and `POST /labels/upload` for async Fraud Label submissions, and `GET /label-submissions` / `GET /label-submissions/{source_id}` for tracking submission status ([f66ca1a](https://github.com/fingerprintjs/python-sdk/commit/f66ca1a776f7838153ecd9412285910af6a97394))
+- **labels**: Add `POST /labels` endpoint (`submitEventFraudLabels`) for submitting confirmed fraud outcomes on events ([f66ca1a](https://github.com/fingerprintjs/python-sdk/commit/f66ca1a776f7838153ecd9412285910af6a97394))
+- **events**: Add `category`, `version`, and `threshold` fields to `Labels` smart signal items ([f66ca1a](https://github.com/fingerprintjs/python-sdk/commit/f66ca1a776f7838153ecd9412285910af6a97394))
+
+### Patch Changes
+
+- Compare webhook signatures in constant time using `hmac.compare_digest`. ([a912a13](https://github.com/fingerprintjs/python-sdk/commit/a912a136fb4fe6c07f7a3fa0737763e9cb0a91d2))
+
 ## 9.10.0
 
 ### Minor Changes
