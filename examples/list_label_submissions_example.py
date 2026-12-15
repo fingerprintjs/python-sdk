@@ -22,7 +22,7 @@ try:
         status=[LabelSubmissionStatus.QUEUED, LabelSubmissionStatus.RUNNING], limit=5
     )
     for submission in response.submissions:
-        print(f'{submission.source_id} ({submission.source_type}): {submission.status}')
+        print(f'{submission.source_id} ({submission.source_type}): {submission.status.value}')
 
     if response.pagination_key:
         next_page = api_instance.list_label_submissions(
