@@ -18,15 +18,14 @@ configuration = fingerprint_server_sdk.Configuration(
 api_instance = fingerprint_server_sdk.FingerprintApi(configuration)
 
 try:
-    response = api_instance.list_label_submissions(
-        status=[LabelSubmissionStatus.QUEUED, LabelSubmissionStatus.RUNNING], limit=5
-    )
+    statuses = [LabelSubmissionStatus.QUEUED, LabelSubmissionStatus.RUNNING]
+    response = api_instance.list_label_submissions(status=statuses, limit=5)
     for submission in response.submissions:
         print(f'{submission.source_id} ({submission.source_type}): {submission.status.value}')
 
     if response.pagination_key:
         next_page = api_instance.list_label_submissions(
-            limit=5, pagination_key=response.pagination_key
+            status=statuses, limit=5, pagination_key=response.pagination_key
         )
         print(f'Found {len(next_page.submissions)} more submissions on next page')
 except ApiException as e:
