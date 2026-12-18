@@ -77,6 +77,7 @@ docs/Velocity.md
 docs/VelocityData.md
 docs/VpnConfidence.md
 docs/VpnMethods.md
+docs/VpnOriginCountryConfidence.md
 docs/WebGlBasics.md
 docs/WebGlExtensions.md
 fingerprint_server_sdk/__init__.py
@@ -161,6 +162,7 @@ fingerprint_server_sdk/models/velocity.py
 fingerprint_server_sdk/models/velocity_data.py
 fingerprint_server_sdk/models/vpn_confidence.py
 fingerprint_server_sdk/models/vpn_methods.py
+fingerprint_server_sdk/models/vpn_origin_country_confidence.py
 fingerprint_server_sdk/models/web_gl_basics.py
 fingerprint_server_sdk/models/web_gl_extensions.py
 fingerprint_server_sdk/py.typed

@@ -431,6 +431,7 @@ Class | Method | HTTP request | Description
  - [VelocityData](docs/VelocityData.md)
  - [VpnConfidence](docs/VpnConfidence.md)
  - [VpnMethods](docs/VpnMethods.md)
+ - [VpnOriginCountryConfidence](docs/VpnOriginCountryConfidence.md)
  - [WebGlBasics](docs/WebGlBasics.md)
  - [WebGlExtensions](docs/WebGlExtensions.md)
 

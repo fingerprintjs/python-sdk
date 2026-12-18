@@ -43,15 +43,15 @@ class LabelSubmission(BaseModel):
     status: LabelSubmissionStatus
     total_applied: Optional[StrictInt] = Field(
         default=None,
-        description='Total number of events that had their labels applied. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed` or `failed`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means "not known yet", never "no events applied" — fetch the submission by `source_id` to get it.',
+        description='Total number of events that had their labels applied. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed`, `failed` or `expired`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means "not known yet", never "no events applied" — fetch the submission by `source_id` to get it.',
     )
     total_unchanged: Optional[StrictInt] = Field(
         default=None,
-        description='Total number of events that had their labels unchanged. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed` or `failed`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means "not known yet", never "no events unchanged" — fetch the submission by `source_id` to get it.',
+        description='Total number of events that had their labels unchanged. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed`, `failed` or `expired`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means "not known yet", never "no events unchanged" — fetch the submission by `source_id` to get it.',
     )
     total_rejected: Optional[StrictInt] = Field(
         default=None,
-        description='Total number of events that had their labels rejected. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed` or `failed`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means "not known yet", never "no events rejected" — fetch the submission by `source_id` to get it.',
+        description='Total number of events that had their labels rejected. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed`, `failed` or `expired`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means "not known yet", never "no events rejected" — fetch the submission by `source_id` to get it.',
     )
     total_unprocessable: Optional[StrictInt] = Field(
         default=None,
@@ -59,7 +59,7 @@ class LabelSubmission(BaseModel):
     )
     errors: Optional[dict[str, list[LabelSubmissionError]]] = Field(
         default=None,
-        description='Map of event IDs to the errors found with that event. Errors not tied to a single event are in `submission_errors` instead. Only returned by `GET /label-submissions/{source_id}`, which reports the errors recorded so far while `status` is still `queued` or `running`, and the full set once it is `completed` or `failed`. `GET /label-submissions` never includes this field. Omitted when no event has an error.',
+        description='Map of event IDs to the errors found with that event. Errors not tied to a single event are in `submission_errors` instead. Only returned by `GET /label-submissions/{source_id}`, which reports the errors recorded so far while `status` is still `queued` or `running`, and the full set once it is `completed`, `failed` or `expired`. `GET /label-submissions` never includes this field. Omitted when no event has an error.',
     )
     submission_errors: Optional[list[LabelSubmissionError]] = Field(
         default=None,
