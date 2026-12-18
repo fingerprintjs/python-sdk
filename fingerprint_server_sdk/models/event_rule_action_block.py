@@ -31,6 +31,10 @@ class EventRuleActionBlock(BaseModel):
     """
 
     ruleset_id: StrictStr = Field(description='The ID of the evaluated ruleset.')
+    ruleset_updated_at: Optional[StrictStr] = Field(
+        default=None,
+        description='When the ruleset was last updated in the Dashboard, as an RFC 3339 timestamp in UTC with millisecond precision. Ruleset updates take effect asynchronously, so a recently updated ruleset may still use its previous configuration for a short time.',
+    )
     rule_id: Optional[StrictStr] = Field(
         default=None, description='The ID of the rule that matched the identification event.'
     )
@@ -48,6 +52,7 @@ class EventRuleActionBlock(BaseModel):
     )
     __properties: ClassVar[list[str]] = [
         'ruleset_id',
+        'ruleset_updated_at',
         'rule_id',
         'rule_expression',
         'type',
@@ -114,6 +119,7 @@ class EventRuleActionBlock(BaseModel):
         _obj = cls.model_validate(
             {
                 'ruleset_id': obj.get('ruleset_id'),
+                'ruleset_updated_at': obj.get('ruleset_updated_at'),
                 'rule_id': obj.get('rule_id'),
                 'rule_expression': obj.get('rule_expression'),
                 'type': obj.get('type'),

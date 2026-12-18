@@ -103,5 +103,6 @@ from fingerprint_server_sdk.models.velocity import Velocity
 from fingerprint_server_sdk.models.velocity_data import VelocityData
 from fingerprint_server_sdk.models.vpn_confidence import VpnConfidence
 from fingerprint_server_sdk.models.vpn_methods import VpnMethods
+from fingerprint_server_sdk.models.vpn_origin_country_confidence import VpnOriginCountryConfidence
 from fingerprint_server_sdk.models.web_gl_basics import WebGlBasics
 from fingerprint_server_sdk.models.web_gl_extensions import WebGlExtensions

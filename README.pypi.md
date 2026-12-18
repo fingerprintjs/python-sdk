@@ -427,6 +427,7 @@ Class | Method | HTTP request | Description
  - [VelocityData](https://github.com/fingerprintjs/python-sdk/blob/main/docs/VelocityData.md)
  - [VpnConfidence](https://github.com/fingerprintjs/python-sdk/blob/main/docs/VpnConfidence.md)
  - [VpnMethods](https://github.com/fingerprintjs/python-sdk/blob/main/docs/VpnMethods.md)
+ - [VpnOriginCountryConfidence](https://github.com/fingerprintjs/python-sdk/blob/main/docs/VpnOriginCountryConfidence.md)
  - [WebGlBasics](https://github.com/fingerprintjs/python-sdk/blob/main/docs/WebGlBasics.md)
  - [WebGlExtensions](https://github.com/fingerprintjs/python-sdk/blob/main/docs/WebGlExtensions.md)
 
