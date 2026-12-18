@@ -8,12 +8,14 @@ from fingerprint_server_sdk import (
     ErrorCode,
     ErrorResponse,
     Event,
+    EventRuleActionBlock,
     EventUpdate,
     ForbiddenException,
     GatewayTimeoutException,
     NotFoundException,
     ServiceException,
     TooManyRequestsException,
+    VpnOriginCountryConfidence,
 )
 from fingerprint_server_sdk.configuration import Region
 from test.api_test_base import ApiTestBase
@@ -49,6 +51,59 @@ class TestEvent(ApiTestBase):
         event_response = self.api.get_event(event_id)
         self.assertIsInstance(event_response, Event)
         self.assertIs(event_response.compromised_device_integrity, False)
+        self.assertEqual(event_response.vpn_origin_country, 'DE')
+        self.assertIs(
+            event_response.vpn_origin_country_confidence, VpnOriginCountryConfidence.HIGH
+        )
+        self.assertEqual(event_response.vpn_origin_country_confidence, 'high')
+
+    def test_get_event_with_ruleset(self) -> None:
+        """Test case for get_event with `ruleset_id`, returning a `rule_action`"""
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        event_id = '0000000000000.XXXXX'
+        ruleset_id = 'rs_b1k1blhqpOX3kU'
+        mock_pool.expect_request(
+            'GET',
+            f'{self.get_event_path(event_id)}?ruleset_id={ruleset_id}',
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_data_file='events/get_event_ruleset_200.json',
+        )
+
+        event_response = self.api.get_event(event_id, ruleset_id=ruleset_id)
+        rule_action = event_response.rule_action.actual_instance
+        self.assertIsInstance(rule_action, EventRuleActionBlock)
+        self.assertEqual(rule_action.type, 'block')
+        self.assertEqual(rule_action.ruleset_id, ruleset_id)
+        self.assertEqual(rule_action.ruleset_updated_at, '2026-01-01T12:30:00.123Z')
+        self.assertEqual(rule_action.rule_id, 'r_uE0af8497PFAOD')
+        self.assertEqual(rule_action.status_code, 403)
+
+    def test_get_event_with_ruleset_without_ruleset_updated_at(self) -> None:
+        """Test case for get_event when `rule_action.ruleset_updated_at` is absent"""
+        mock_pool = MockPoolManager(self)
+        self.api.api_client.rest_client.pool_manager = mock_pool
+        event_id = '0000000000000.XXXXX'
+        ruleset_id = 'rs_b1k1blhqpOX3kU'
+        data = self.read_mock('events/get_event_ruleset_200.json')
+        del data['rule_action']['ruleset_updated_at']
+        mock_pool.expect_request(
+            'GET',
+            f'{self.get_event_path(event_id)}?ruleset_id={ruleset_id}',
+            fields=[],
+            headers=self.request_headers,
+            preload_content=True,
+            timeout=None,
+            response_text=json.dumps(data),
+        )
+
+        event_response = self.api.get_event(event_id, ruleset_id=ruleset_id)
+        rule_action = event_response.rule_action.actual_instance
+        self.assertEqual(rule_action.ruleset_id, ruleset_id)
+        self.assertIsNone(rule_action.ruleset_updated_at)
 
     def _expect_get_event_response_text(self, mock_pool, event_id, response_text) -> None:
         mock_pool.expect_request(

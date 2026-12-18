@@ -56,6 +56,25 @@ class TestUnknownEnumValues(unittest.TestCase):
         self.assertIsInstance(event, Event)
         self.assertEqual(event.vpn_confidence, 'unknown-value')
 
+    def test_event_with_unknown_vpn_origin_country_confidence(self) -> None:
+        """Unknown vpn_origin_country_confidence value should be accepted and preserved."""
+        data = self._load_event_json()
+        data['vpn_origin_country_confidence'] = 'unknown-value'
+
+        event = Event.from_json(json.dumps(data))
+        self.assertIsInstance(event, Event)
+        self.assertEqual(event.vpn_origin_country_confidence, 'unknown-value')
+
+    def test_event_without_vpn_origin_country_confidence(self) -> None:
+        """Event should deserialize when the optional vpn_origin_country_confidence is absent."""
+        data = self._load_event_json()
+        data['vpn_origin_country'] = 'unknown'
+        del data['vpn_origin_country_confidence']
+
+        event = Event.from_json(json.dumps(data))
+        self.assertIsInstance(event, Event)
+        self.assertIsNone(event.vpn_origin_country_confidence)
+
     def test_event_with_unknown_proxy_confidence(self) -> None:
         """Unknown proxy_confidence value should be accepted and preserved."""
         data = self._load_event_json()
