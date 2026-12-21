@@ -46,6 +46,7 @@ from fingerprint_server_sdk.models.tampering_details import TamperingDetails
 from fingerprint_server_sdk.models.velocity import Velocity
 from fingerprint_server_sdk.models.vpn_confidence import VpnConfidence
 from fingerprint_server_sdk.models.vpn_methods import VpnMethods
+from fingerprint_server_sdk.models.vpn_origin_country_confidence import VpnOriginCountryConfidence
 
 
 class Event(BaseModel):
@@ -249,6 +250,7 @@ class Event(BaseModel):
         default=None,
         description='Country of the request (Android SDK version >= 2.4.0, iOS SDK version >= 2.9.0, JavaScript agent >= 3.12.9 / 4.0.2), ISO 3166 format or unknown. ',
     )
+    vpn_origin_country_confidence: Optional[VpnOriginCountryConfidence] = None
     vpn_methods: Optional[VpnMethods] = None
     high_activity_device: Optional[StrictBool] = Field(
         default=None,
@@ -326,6 +328,7 @@ class Event(BaseModel):
         'vpn_ml_score',
         'vpn_origin_timezone',
         'vpn_origin_country',
+        'vpn_origin_country_confidence',
         'vpn_methods',
         'high_activity_device',
         'rare_device',
@@ -523,6 +526,7 @@ class Event(BaseModel):
                 'vpn_ml_score': obj.get('vpn_ml_score'),
                 'vpn_origin_timezone': obj.get('vpn_origin_timezone'),
                 'vpn_origin_country': obj.get('vpn_origin_country'),
+                'vpn_origin_country_confidence': obj.get('vpn_origin_country_confidence'),
                 'vpn_methods': VpnMethods.from_dict(obj['vpn_methods'])
                 if obj.get('vpn_methods') is not None
                 else None,

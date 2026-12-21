@@ -1,3 +1,5 @@
+import json
+
 from fingerprint_server_sdk import (
     ErrorCode,
     ForbiddenException,
@@ -36,6 +38,21 @@ class TestLabelSubmission(ApiTestBase):
         self.assertEqual(LabelSubmissionStatus.COMPLETED, submission.status)
         self.assertEqual(2, submission.total_unprocessable)
         self.assertEqual('1786370416000.Zx9Qw2', next(iter(submission.errors)))
+
+    def test_get_label_submission_expired(self) -> None:
+        data = self.read_mock('labels/label_submission_200.json')
+        data['status'] = 'expired'
+        self.mock_request(
+            'GET',
+            f'/label-submissions/{SOURCE_ID}',
+            fields=[],
+            response_text=json.dumps(data),
+        )
+
+        submission = self.api.get_label_submission(SOURCE_ID)
+
+        self.assertIs(LabelSubmissionStatus.EXPIRED, submission.status)
+        self.assertEqual('expired', submission.status)
 
     def test_get_label_submission_not_found(self) -> None:
         self._expect(404, 'errors/404_label_submission_not_found.json')
