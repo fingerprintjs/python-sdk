@@ -36,8 +36,7 @@ class LabelSubmissionBulkResult(BaseModel):
     )
     status: LabelSubmissionBulkOutcome
     errors: Optional[dict[str, list[LabelSubmissionError]]] = Field(
-        default=None,
-        description='Map of Event IDs to the reasons they were rejected. Omitted when `status` is `queued`.',
+        default=None, description='Map of event IDs to the reasons they were rejected.'
     )
     __properties: ClassVar[list[str]] = ['source_id', 'source_type', 'status', 'errors']
 

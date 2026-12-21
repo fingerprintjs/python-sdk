@@ -712,7 +712,7 @@ Submit a batch of Fraud Labels
 Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a
 time. The submission is processed asynchronously — a `202` response indicates the submitted data passed
 structural and semantic validation (fields are typed correctly, required fields are present, events are not too
-old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.
+old). A `422` means nothing in the submission was queued; its `label_submission_errors` says why.
 
 Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the
 `source_id` from the `202` response.
@@ -785,7 +785,7 @@ Name | Type | Description  | Notes
 **400** | Bad request. The request payload is not valid: a required field is missing or mistyped, or there are more than 1,000 events.  |  -  |
 **403** | Forbidden. Access to this API is denied. |  -  |
 **413** | Bad request. The request payload is too large. |  -  |
-**422** | Unprocessable. The payload is well-formed, but some of its events can&#39;t be labelled (e.g. an &#x60;event_id&#x60; that&#39;s too old, or one that appears more than once). Nothing in the submission was queued: &#x60;status&#x60; is &#x60;rejected&#x60;, and &#x60;errors&#x60; describes every event at fault, so they can all be fixed at once.  |  -  |
+**422** | Unprocessable. The payload is well-formed, but some of its events can&#39;t be labeled (e.g. an &#x60;event_id&#x60; that&#39;s too old, or one that appears more than once). Nothing in the submission was queued. The body describes the specific error for each label update.  |  -  |
 **429** | Too Many Requests. The request is throttled. |  -  |
 **500** | Internal server error. |  -  |
 
@@ -798,7 +798,7 @@ Submit Fraud Labels for an event
 
 Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200`
 response means the labels were stored (`status: applied`), or that the event already had them (`status:
-unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+unchanged`). A `422` means the labels were not stored; its `label_submission_errors` says why.
 
 
 ### Example
@@ -864,7 +864,7 @@ Name | Type | Description  | Notes
 **400** | Bad request. The request payload is not valid: a required field is missing or mistyped.  |  -  |
 **403** | Forbidden. Access to this API is denied. |  -  |
 **413** | Bad request. The request payload is too large. |  -  |
-**422** | Unprocessable. The payload is well-formed, but the event can&#39;t be labelled (e.g. its &#x60;event_id&#x60; is too old or doesn&#39;t exist, a label appears more than once, or the requested labels conflict with the event&#39;s current ones). Nothing was stored: &#x60;status&#x60; is &#x60;rejected&#x60;, and &#x60;errors&#x60; describes why.  |  -  |
+**422** | Unprocessable. The payload is well-formed, but the event can&#39;t be labeled (e.g. its &#x60;event_id&#x60; is too old or doesn&#39;t exist, a label appears more than once, or the requested labels conflict with the event&#39;s current ones). Nothing was stored. The body lists the reasons the event couldn&#39;t be labeled.  |  -  |
 **429** | Too Many Requests. The request is throttled. |  -  |
 **500** | Internal server error. |  -  |
 **503** | Service Temporarily Unavailable. Nothing was stored; the request can be retried as is.  |  -  |

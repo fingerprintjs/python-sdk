@@ -3286,7 +3286,7 @@ class FingerprintApi:
     ) -> LabelSubmissionBulkResult:
         """Submit a batch of Fraud Labels
 
-        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
+        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` means nothing in the submission was queued; its `label_submission_errors` says why.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
 
         :param label_submission_bulk_request: (required)
         :type label_submission_bulk_request: LabelSubmissionBulkRequest
@@ -3320,7 +3320,7 @@ class FingerprintApi:
             '400': 'ErrorResponse',
             '403': 'ErrorResponse',
             '413': 'ErrorResponse',
-            '422': 'LabelSubmissionBulkResult',
+            '422': 'LabelSubmissionRejectedError',
             '429': 'ErrorResponse',
             '500': 'ErrorResponse',
         }
@@ -3347,7 +3347,7 @@ class FingerprintApi:
     ) -> ApiResponse[LabelSubmissionBulkResult]:
         """Submit a batch of Fraud Labels
 
-        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
+        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` means nothing in the submission was queued; its `label_submission_errors` says why.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
 
         :param label_submission_bulk_request: (required)
         :type label_submission_bulk_request: LabelSubmissionBulkRequest
@@ -3381,7 +3381,7 @@ class FingerprintApi:
             '400': 'ErrorResponse',
             '403': 'ErrorResponse',
             '413': 'ErrorResponse',
-            '422': 'LabelSubmissionBulkResult',
+            '422': 'LabelSubmissionRejectedError',
             '429': 'ErrorResponse',
             '500': 'ErrorResponse',
         }
@@ -3408,7 +3408,7 @@ class FingerprintApi:
     ) -> RESTResponseType:
         """Submit a batch of Fraud Labels
 
-        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
+        Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a time. The submission is processed asynchronously — a `202` response indicates the submitted data passed structural and semantic validation (fields are typed correctly, required fields are present, events are not too old). A `422` means nothing in the submission was queued; its `label_submission_errors` says why.  Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the `source_id` from the `202` response.  The six-month limit is longer than the 30 days that `POST /labels` accepts, because bulk submissions look events up asynchronously in long-term storage instead of recent event storage. To label events older than 30 days, use this endpoint or a CSV upload.
 
         :param label_submission_bulk_request: (required)
         :type label_submission_bulk_request: LabelSubmissionBulkRequest
@@ -3442,7 +3442,7 @@ class FingerprintApi:
             '400': 'ErrorResponse',
             '403': 'ErrorResponse',
             '413': 'ErrorResponse',
-            '422': 'LabelSubmissionBulkResult',
+            '422': 'LabelSubmissionRejectedError',
             '429': 'ErrorResponse',
             '500': 'ErrorResponse',
         }
@@ -3520,7 +3520,7 @@ class FingerprintApi:
     ) -> LabelSubmissionEventResult:
         """Submit Fraud Labels for an event
 
-        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` means the labels were not stored; its `label_submission_errors` says why.
 
         :param label_submission_event_request: (required)
         :type label_submission_event_request: LabelSubmissionEventRequest
@@ -3554,7 +3554,7 @@ class FingerprintApi:
             '400': 'ErrorResponse',
             '403': 'ErrorResponse',
             '413': 'ErrorResponse',
-            '422': 'LabelSubmissionEventResult',
+            '422': 'LabelSubmissionRejectedError',
             '429': 'ErrorResponse',
             '500': 'ErrorResponse',
             '503': 'ErrorResponse',
@@ -3582,7 +3582,7 @@ class FingerprintApi:
     ) -> ApiResponse[LabelSubmissionEventResult]:
         """Submit Fraud Labels for an event
 
-        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` means the labels were not stored; its `label_submission_errors` says why.
 
         :param label_submission_event_request: (required)
         :type label_submission_event_request: LabelSubmissionEventRequest
@@ -3616,7 +3616,7 @@ class FingerprintApi:
             '400': 'ErrorResponse',
             '403': 'ErrorResponse',
             '413': 'ErrorResponse',
-            '422': 'LabelSubmissionEventResult',
+            '422': 'LabelSubmissionRejectedError',
             '429': 'ErrorResponse',
             '500': 'ErrorResponse',
             '503': 'ErrorResponse',
@@ -3644,7 +3644,7 @@ class FingerprintApi:
     ) -> RESTResponseType:
         """Submit Fraud Labels for an event
 
-        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+        Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200` response means the labels were stored (`status: applied`), or that the event already had them (`status: unchanged`). A `422` means the labels were not stored; its `label_submission_errors` says why.
 
         :param label_submission_event_request: (required)
         :type label_submission_event_request: LabelSubmissionEventRequest
@@ -3678,7 +3678,7 @@ class FingerprintApi:
             '400': 'ErrorResponse',
             '403': 'ErrorResponse',
             '413': 'ErrorResponse',
-            '422': 'LabelSubmissionEventResult',
+            '422': 'LabelSubmissionRejectedError',
             '429': 'ErrorResponse',
             '500': 'ErrorResponse',
             '503': 'ErrorResponse',

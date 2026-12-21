@@ -398,6 +398,7 @@ Class | Method | HTTP request | Description
  - [LabelSubmissionEventRequest](docs/LabelSubmissionEventRequest.md)
  - [LabelSubmissionEventResult](docs/LabelSubmissionEventResult.md)
  - [LabelSubmissionLabel](docs/LabelSubmissionLabel.md)
+ - [LabelSubmissionRejectedError](docs/LabelSubmissionRejectedError.md)
  - [LabelSubmissionSearch](docs/LabelSubmissionSearch.md)
  - [LabelSubmissionStatus](docs/LabelSubmissionStatus.md)
  - [LabelSubmissionUploadDestination](docs/LabelSubmissionUploadDestination.md)

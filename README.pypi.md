@@ -394,6 +394,7 @@ Class | Method | HTTP request | Description
  - [LabelSubmissionEventRequest](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionEventRequest.md)
  - [LabelSubmissionEventResult](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionEventResult.md)
  - [LabelSubmissionLabel](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionLabel.md)
+ - [LabelSubmissionRejectedError](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionRejectedError.md)
  - [LabelSubmissionSearch](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionSearch.md)
  - [LabelSubmissionStatus](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionStatus.md)
  - [LabelSubmissionUploadDestination](https://github.com/fingerprintjs/python-sdk/blob/main/docs/LabelSubmissionUploadDestination.md)

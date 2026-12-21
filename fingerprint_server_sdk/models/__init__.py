@@ -62,6 +62,9 @@ from fingerprint_server_sdk.models.label_submission_event_request import (
 )
 from fingerprint_server_sdk.models.label_submission_event_result import LabelSubmissionEventResult
 from fingerprint_server_sdk.models.label_submission_label import LabelSubmissionLabel
+from fingerprint_server_sdk.models.label_submission_rejected_error import (
+    LabelSubmissionRejectedError,
+)
 from fingerprint_server_sdk.models.label_submission_search import LabelSubmissionSearch
 from fingerprint_server_sdk.models.label_submission_status import LabelSubmissionStatus
 from fingerprint_server_sdk.models.label_submission_upload_destination import (

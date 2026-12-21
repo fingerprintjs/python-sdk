@@ -21,7 +21,7 @@ from typing_extensions import Self
 
 class LabelSubmissionEventOutcome(str, Enum):
     """
-    The result of labelling the event: * `applied` - The labels were stored, changing the event's labelled state. * `unchanged` - The event's labelled state already matched every submitted label, nothing was changed. * `rejected` - The labels could not be stored, and the event's labelled state is unchanged. See `errors`.
+    The result of labeling the event: * `applied` - The labels were stored, changing the event's labeled state. * `unchanged` - The event's labeled state already matched every submitted label, nothing was changed.
     """
 
     """
@@ -29,7 +29,6 @@ class LabelSubmissionEventOutcome(str, Enum):
     """
     APPLIED = 'applied'
     UNCHANGED = 'unchanged'
-    REJECTED = 'rejected'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
