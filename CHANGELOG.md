@@ -1,5 +1,19 @@
 # Fingerprint Pro Server Python SDK
 
+## 9.11.0
+
+### Minor Changes
+
+- **events**: Add `ruleset_updated_at` to `EventRuleAction` ([13747eb](https://github.com/fingerprintjs/python-sdk/commit/13747ebcc3034c29709c6c4a63b6d86a9ebf5654))
+- **labels**: Add `POST /labels/bulk` and `POST /labels/upload` for async Fraud Label submissions, and `GET /label-submissions` / `GET /label-submissions/{source_id}` for tracking submission status ([f66ca1a](https://github.com/fingerprintjs/python-sdk/commit/f66ca1a776f7838153ecd9412285910af6a97394))
+- **labels**: Add `POST /labels` endpoint (`submit_event_fraud_labels`) for submitting confirmed fraud outcomes on events ([f66ca1a](https://github.com/fingerprintjs/python-sdk/commit/f66ca1a776f7838153ecd9412285910af6a97394))
+- **events**: Add `category`, `version`, and `threshold` fields to `Labels` smart signal items ([f66ca1a](https://github.com/fingerprintjs/python-sdk/commit/f66ca1a776f7838153ecd9412285910af6a97394))
+- **events**: Add `vpn_origin_country_confidence` to `Event` (browser events only) ([13747eb](https://github.com/fingerprintjs/python-sdk/commit/13747ebcc3034c29709c6c4a63b6d86a9ebf5654))
+
+### Patch Changes
+
+- Compare webhook signatures in constant time using `hmac.compare_digest`. ([a912a13](https://github.com/fingerprintjs/python-sdk/commit/a912a136fb4fe6c07f7a3fa0737763e9cb0a91d2))
+
 ## 9.11.0-rc.1
 
 ### Minor Changes
