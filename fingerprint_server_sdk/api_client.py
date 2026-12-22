@@ -128,6 +128,7 @@ class ApiClient:
         auth_settings: Optional[list[str]] = None,
         collection_formats: Optional[dict[str, str]] = None,
         _request_auth: Optional[dict[str, Any]] = None,
+        request_headers: Optional[dict[str, Any]] = None,
     ) -> RequestSerialized:
         """Builds the HTTP request params needed by the request.
         :param method: Method to call.
@@ -136,6 +137,7 @@ class ApiClient:
         :param query_params: Query parameters in the url.
         :param header_params: Header parameters to be
             placed in the request header.
+        :param request_headers: Explicit per-request overrides for generated and default headers.
         :param body: Request body.
         :param post_params dict: Request post form parameters,
             for `application/x-www-form-urlencoded`, `multipart/form-data`.
@@ -153,9 +155,12 @@ class ApiClient:
 
         config = self.configuration
 
-        # header parameters
-        header_params = header_params or {}
-        header_params.update(self.default_headers)
+        # Header names are case-insensitive. Keep the spelling of the winning value.
+        merged_headers = {}
+        for source in (header_params or {}, self.default_headers, request_headers or {}):
+            for name, value in source.items():
+                merged_headers[name.lower()] = (name, value)
+        header_params = dict(merged_headers.values())
         if self.cookie:
             header_params['Cookie'] = self.cookie
         if header_params:
