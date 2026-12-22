@@ -33,9 +33,11 @@ try:
     # `applied` or `unchanged`
     print(f'Submission {result.source_id}: {result.status.value}')
 except UnprocessableEntityException as e:
-    # 422 carries a LabelSubmissionEventResult, not an ErrorResponse
-    for error in (e.data.errors if e.data else None) or []:
-        print(f'Rejected: {error.code} - {error.message}')
+    # 422: nothing was stored, the reasons are keyed by event ID
+    errors = e.data.label_submission_errors if e.data else {}
+    for event_id, event_errors in errors.items():
+        for error in event_errors:
+            print(f'Rejected {event_id}: {error.code} - {error.message}')
     exit(1)
 except ApiException as e:
     print(f'Exception when calling submit_event_fraud_labels: {e}')
