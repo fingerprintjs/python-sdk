@@ -7,6 +7,7 @@ from fingerprint_server_sdk import (
     LabelSubmissionEventOutcome,
     LabelSubmissionEventRequest,
     LabelSubmissionEventResult,
+    LabelSubmissionRejectedError,
     ServiceException,
     TooManyRequestsException,
     UnprocessableEntityException,
@@ -43,16 +44,24 @@ class TestLabels(ApiTestBase):
         self.assertEqual(LabelSubmissionEventOutcome.APPLIED, result.status)
 
     def test_submit_event_fraud_labels_rejected(self) -> None:
-        """422 carries a LabelSubmissionEventResult, not an ErrorResponse"""
+        """422 carries a LabelSubmissionRejectedError with errors keyed by event ID"""
         self._expect(422, 'labels/labels_422_rejected.json')
 
         with self.assertRaises(UnprocessableEntityException) as context:
             self.api.submit_event_fraud_labels(self.request)
 
-        result = context.exception.data
-        self.assertIsInstance(result, LabelSubmissionEventResult)
-        self.assertEqual(LabelSubmissionEventOutcome.REJECTED, result.status)
-        self.assertEqual('event_too_old', result.errors[0].code)
+        self.assertEqual(422, context.exception.status)
+        rejected = context.exception.data
+        self.assertIsInstance(rejected, LabelSubmissionRejectedError)
+        self.assertIs(ErrorCode.LABEL_SUBMISSION_REJECTED, rejected.error.code)
+        self.assertEqual('label_submission_rejected', rejected.error.code)
+        self.assertEqual("the event can't be labeled, nothing was stored", rejected.error.message)
+        self.assertEqual('1786370416667.4gsLK5', rejected.source_id)
+        self.assertEqual(['1735401600000.AbCdEf'], list(rejected.label_submission_errors))
+        errors = rejected.label_submission_errors['1735401600000.AbCdEf']
+        self.assertEqual(1, len(errors))
+        self.assertEqual('event_too_old', errors[0].code)
+        self.assertEqual('event is older than 30 days', errors[0].message)
 
     def test_submit_event_fraud_labels_bad_request(self) -> None:
         self._expect(400, 'errors/400_request_body_invalid.json')
