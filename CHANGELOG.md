@@ -1,5 +1,12 @@
 # Fingerprint Pro Server Python SDK
 
+## 9.11.0-rc.1
+
+### Minor Changes
+
+- **events**: Add `ruleset_updated_at` to `EventRuleAction` ([13747eb](https://github.com/fingerprintjs/python-sdk/commit/13747ebcc3034c29709c6c4a63b6d86a9ebf5654))
+- **events**: Add `vpn_origin_country_confidence` to `Event` (browser events only) ([13747eb](https://github.com/fingerprintjs/python-sdk/commit/13747ebcc3034c29709c6c4a63b6d86a9ebf5654))
+
 ## 9.11.0-rc.0
 
 ### Minor Changes

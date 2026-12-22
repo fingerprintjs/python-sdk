@@ -6,8 +6,10 @@
   },
   "changesets": [
     "constant-time-webhook-signature",
+    "event-rule-action-ruleset-updated-at",
     "label-submissions-async",
     "labels-endpoint",
-    "labels-smart-signal-fields"
+    "labels-smart-signal-fields",
+    "vpn-origin-country-confidence"
   ]
 }
