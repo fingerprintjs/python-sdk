@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from fingerprint_server_sdk import Event
+from fingerprint_server_sdk import ErrorCode, Event
 from fingerprint_server_sdk.models.bot_info import BotInfo
 from fingerprint_server_sdk.models.event_source import EventSource
 from fingerprint_server_sdk.models.proxy_details import ProxyDetails
@@ -189,6 +189,12 @@ class TestUnknownEnumValues(unittest.TestCase):
         event = Event.from_json(json.dumps(data))
         self.assertIsInstance(event, Event)
         self.assertEqual(event.source, EventSource.EDGE)
+
+    def test_error_code_label_submission_rejected(self) -> None:
+        """The label_submission_rejected error code should be a known enum member."""
+        code = ErrorCode('label_submission_rejected')
+        self.assertIs(code, ErrorCode.LABEL_SUBMISSION_REJECTED)
+        self.assertEqual(code.name, 'LABEL_SUBMISSION_REJECTED')
 
 
 if __name__ == '__main__':

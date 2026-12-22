@@ -21,7 +21,6 @@ from typing import Any, ClassVar, Optional
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing_extensions import Self
 
-from fingerprint_server_sdk.models.label_submission_error import LabelSubmissionError
 from fingerprint_server_sdk.models.label_submission_event_outcome import (
     LabelSubmissionEventOutcome,
 )
@@ -38,17 +37,7 @@ class LabelSubmissionEventResult(BaseModel):
     )
     event_id: StrictStr = Field(description='The event ID that was labelled.')
     status: LabelSubmissionEventOutcome
-    errors: Optional[list[LabelSubmissionError]] = Field(
-        default=None,
-        description='The reasons the labels were rejected. Omitted unless `status` is `rejected`.',
-    )
-    __properties: ClassVar[list[str]] = [
-        'source_id',
-        'source_type',
-        'event_id',
-        'status',
-        'errors',
-    ]
+    __properties: ClassVar[list[str]] = ['source_id', 'source_type', 'event_id', 'status']
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,13 +76,6 @@ class LabelSubmissionEventResult(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in errors (list)
-        _items = []
-        if self.errors:
-            for _item_errors in self.errors:
-                if _item_errors:
-                    _items.append(_item_errors.to_dict())
-            _dict['errors'] = _items
         return _dict
 
     @classmethod
@@ -111,9 +93,6 @@ class LabelSubmissionEventResult(BaseModel):
                 'source_type': obj.get('source_type'),
                 'event_id': obj.get('event_id'),
                 'status': obj.get('status'),
-                'errors': [LabelSubmissionError.from_dict(_item) for _item in obj['errors']]
-                if obj.get('errors') is not None
-                else None,
             }
         )
         return _obj

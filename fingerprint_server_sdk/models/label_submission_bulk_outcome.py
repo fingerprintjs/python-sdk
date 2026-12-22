@@ -21,14 +21,13 @@ from typing_extensions import Self
 
 class LabelSubmissionBulkOutcome(str, Enum):
     """
-    The status of the submission: * `queued` - Passed structural and semantic validation and has been queued for asynchronous processing. * `rejected` - Failed validation. Nothing in the submission was queued or processed. See `errors`.
+    The status of the submission: * `queued` - Passed structural and semantic validation and has been queued for asynchronous processing.
     """
 
     """
     allowed enum values
     """
     QUEUED = 'queued'
-    REJECTED = 'rejected'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

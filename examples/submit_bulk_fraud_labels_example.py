@@ -38,9 +38,10 @@ try:
     # Processed asynchronously, track it with get_label_submission
     print(f'Queued submission: {result.source_id}')
 except UnprocessableEntityException as e:
-    # 422 carries a LabelSubmissionBulkResult, errors are keyed by event ID
-    for event_id, errors in ((e.data.errors if e.data else None) or {}).items():
-        for error in errors:
+    # 422: nothing was queued, the reasons are keyed by event ID
+    errors = e.data.label_submission_errors if e.data else {}
+    for event_id, event_errors in errors.items():
+        for error in event_errors:
             print(f'Rejected {event_id}: {error.code} - {error.message}')
     exit(1)
 except ApiException as e:

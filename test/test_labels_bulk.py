@@ -7,6 +7,7 @@ from fingerprint_server_sdk import (
     LabelSubmissionBulkOutcome,
     LabelSubmissionBulkRequest,
     LabelSubmissionBulkResult,
+    LabelSubmissionRejectedError,
     ServiceException,
     TooManyRequestsException,
     UnprocessableEntityException,
@@ -43,17 +44,26 @@ class TestLabelsBulk(ApiTestBase):
         self.assertFalse(result.errors)
 
     def test_submit_bulk_fraud_labels_rejected(self) -> None:
-        """422 carries a LabelSubmissionBulkResult, not an ErrorResponse"""
+        """422 carries a LabelSubmissionRejectedError with errors keyed by event ID"""
         self._expect(422, 'labels/bulk_422_rejected.json')
 
         with self.assertRaises(UnprocessableEntityException) as context:
             self.api.submit_bulk_fraud_labels(self.request)
 
-        result = context.exception.data
-        self.assertIsInstance(result, LabelSubmissionBulkResult)
-        self.assertEqual(LabelSubmissionBulkOutcome.REJECTED, result.status)
-        self.assertEqual('event_too_old', result.errors['1735401600000.AbCdEf'][0].code)
-        self.assertEqual('duplicate_event_id', result.errors['1786370410000.Zq8RtY'][0].code)
+        self.assertEqual(422, context.exception.status)
+        rejected = context.exception.data
+        self.assertIsInstance(rejected, LabelSubmissionRejectedError)
+        self.assertIs(ErrorCode.LABEL_SUBMISSION_REJECTED, rejected.error.code)
+        self.assertEqual('label_submission_rejected', rejected.error.code)
+        self.assertEqual(
+            "the batch contains events that can't be labeled, nothing was queued",
+            rejected.error.message,
+        )
+        self.assertEqual('1786370416667.4gsLK5', rejected.source_id)
+        errors = rejected.label_submission_errors
+        self.assertEqual(['1735401600000.AbCdEf', '1786370410000.Zq8RtY'], list(errors))
+        self.assertEqual('event_too_old', errors['1735401600000.AbCdEf'][0].code)
+        self.assertEqual('duplicate_event_id', errors['1786370410000.Zq8RtY'][0].code)
 
     def test_submit_bulk_fraud_labels_bad_request(self) -> None:
         self._expect(400, 'errors/400_request_body_invalid.json')

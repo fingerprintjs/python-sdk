@@ -43,6 +43,7 @@ docs/LabelSubmissionEventOutcome.md
 docs/LabelSubmissionEventRequest.md
 docs/LabelSubmissionEventResult.md
 docs/LabelSubmissionLabel.md
+docs/LabelSubmissionRejectedError.md
 docs/LabelSubmissionSearch.md
 docs/LabelSubmissionStatus.md
 docs/LabelSubmissionUploadDestination.md
@@ -129,6 +130,7 @@ fingerprint_server_sdk/models/label_submission_event_outcome.py
 fingerprint_server_sdk/models/label_submission_event_request.py
 fingerprint_server_sdk/models/label_submission_event_result.py
 fingerprint_server_sdk/models/label_submission_label.py
+fingerprint_server_sdk/models/label_submission_rejected_error.py
 fingerprint_server_sdk/models/label_submission_search.py
 fingerprint_server_sdk/models/label_submission_status.py
 fingerprint_server_sdk/models/label_submission_upload_destination.py
