@@ -224,49 +224,6 @@ except ApiException as e:
 
 To learn more, refer to example located in [examples/update_event_example.py](examples/update_event_example.py).
 
-## Fraud Labels
-
-Use `submit_event_fraud_labels` to apply or remove Fraud Labels on a single event. The event must be no more than 30 days old.
-
-```python
-import os
-
-import fingerprint_server_sdk
-from fingerprint_server_sdk import (
-    LabelSubmissionEventRequest,
-    LabelSubmissionLabel,
-    UnprocessableEntityException,
-)
-from fingerprint_server_sdk.configuration import Region
-
-configuration = fingerprint_server_sdk.Configuration(
-    api_key = os.environ["SECRET_API_KEY"],
-    region = Region.US
-)
-api_instance = fingerprint_server_sdk.FingerprintApi(configuration)
-
-request = LabelSubmissionEventRequest(
-    event_id='<event_id>',
-    labels=[
-        LabelSubmissionLabel(label='payment_fraud', state=True),
-        LabelSubmissionLabel(label='non_fraud', state=False),
-    ],
-)
-
-try:
-    result = api_instance.submit_event_fraud_labels(request)
-    # `applied` or `unchanged`
-    print(f'Submission {result.source_id}: {result.status.value}')
-except UnprocessableEntityException as e:
-    # 422: nothing was stored, the reasons are keyed by event ID
-    errors = e.data.label_submission_errors if e.data else {}
-    for event_id, event_errors in errors.items():
-        for error in event_errors:
-            print(f'Rejected {event_id}: {error.code} - {error.message}')
-```
-
-To label many events at once, use `submit_bulk_fraud_labels` or upload a CSV file with `start_fraud_labels_upload`. Both are processed asynchronously; track their progress with `get_label_submission`. See the `examples` directory: [submit_event_fraud_labels_example.py](examples/submit_event_fraud_labels_example.py), [submit_bulk_fraud_labels_example.py](examples/submit_bulk_fraud_labels_example.py), [start_fraud_labels_upload_example.py](examples/start_fraud_labels_upload_example.py), [get_label_submission_example.py](examples/get_label_submission_example.py) and [list_label_submissions_example.py](examples/list_label_submissions_example.py).
-
 ## Sealed results
 
 This SDK provides utility methods for decoding [sealed results](https://dev.fingerprint.com/docs/sealed-client-results).
@@ -339,6 +296,52 @@ if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
 ```
 To learn more, refer to example located in [examples/webhook_signature_example.py](examples/webhook_signature_example.py).
+
+## Fraud Labels
+
+Use `submit_event_fraud_labels` to apply or remove Fraud Labels on a single event. The event must be no more than 30 days old.
+
+```python
+import os
+
+import fingerprint_server_sdk
+from fingerprint_server_sdk import (
+    LabelSubmissionEventRequest,
+    LabelSubmissionLabel,
+    UnprocessableEntityException,
+)
+from fingerprint_server_sdk.configuration import Region
+
+configuration = fingerprint_server_sdk.Configuration(
+    api_key = os.environ["SECRET_API_KEY"],
+    region = Region.US
+)
+api_instance = fingerprint_server_sdk.FingerprintApi(configuration)
+
+request = LabelSubmissionEventRequest(
+    event_id='<event_id>',
+    labels=[
+        LabelSubmissionLabel(label='payment_fraud', state=True),
+        LabelSubmissionLabel(label='non_fraud', state=False),
+    ],
+)
+
+try:
+    result = api_instance.submit_event_fraud_labels(request)
+    # `applied` or `unchanged`
+    print(f'Submission {result.source_id}: {result.status.value}')
+except UnprocessableEntityException as e:
+    # 422: nothing was stored, the reasons are keyed by event ID
+    errors = e.data.label_submission_errors if e.data else {}
+    for event_id, event_errors in errors.items():
+        for error in event_errors:
+            print(f'Rejected {event_id}: {error.code} - {error.message}')
+```
+
+To label many events at once, or events that are more than 30 days old, use `submit_bulk_fraud_labels` or upload a CSV file with `start_fraud_labels_upload`. Both are processed asynchronously. Track their progress with `get_label_submission` or list past submissions with `list_label_submissions`. See the `examples` directory: [submit_event_fraud_labels_example.py](examples/submit_event_fraud_labels_example.py), [submit_bulk_fraud_labels_example.py](examples/submit_bulk_fraud_labels_example.py), [start_fraud_labels_upload_example.py](examples/start_fraud_labels_upload_example.py), [get_label_submission_example.py](examples/get_label_submission_example.py) and [list_label_submissions_example.py](examples/list_label_submissions_example.py).
+
+> [!WARNING]
+> The Fraud Labels API is exclusively supported for customers on the Enterprise Plan. If you do not have this feature enabled on your subscription, a 403 with the `feature_not_enabled` error code is returned.
 
 ## Documentation for API Endpoints
 
