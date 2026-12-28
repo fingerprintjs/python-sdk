@@ -281,7 +281,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -306,6 +306,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -551,7 +552,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -580,6 +581,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -788,7 +790,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -813,6 +815,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -1079,7 +1082,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -1112,6 +1115,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -2787,7 +2791,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -3032,6 +3036,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -3228,7 +3233,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -3263,6 +3268,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -3462,7 +3468,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -3497,6 +3503,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -3699,7 +3706,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -3734,6 +3741,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
@@ -3955,7 +3963,7 @@ class FingerprintApi:
 
         _path_params: dict[str, str] = {}
         _query_params: list[tuple[str, ParamValue]] = []
-        _header_params: dict[str, Optional[str]] = _headers or {}
+        _header_params: dict[str, Optional[str]] = {}
         _form_params: list[tuple[str, ParamValue]] = []
         _files: dict[
             str,
@@ -3994,6 +4002,7 @@ class FingerprintApi:
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
+            request_headers=_headers,
             body=_body_params,
             post_params=_form_params,
             files=_files,
