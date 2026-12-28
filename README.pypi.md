@@ -336,7 +336,7 @@ except UnprocessableEntityException as e:
 
 To label many events at once, or events that are more than 30 days old, use `submit_bulk_fraud_labels` or upload a CSV file with `start_fraud_labels_upload`. Both are processed asynchronously. Track their progress with `get_label_submission` or list past submissions with `list_label_submissions`. See the `examples` directory: [submit_event_fraud_labels_example.py](examples/submit_event_fraud_labels_example.py), [submit_bulk_fraud_labels_example.py](examples/submit_bulk_fraud_labels_example.py), [start_fraud_labels_upload_example.py](examples/start_fraud_labels_upload_example.py), [get_label_submission_example.py](examples/get_label_submission_example.py) and [list_label_submissions_example.py](examples/list_label_submissions_example.py).
 
-> **Warning**
+> [!WARNING]
 > The Fraud Labels API is exclusively supported for customers on the Enterprise Plan. If you do not have this feature enabled on your subscription, a 403 with the `feature_not_enabled` error code is returned.
 
 ## Documentation for API Endpoints
