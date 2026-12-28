@@ -21,6 +21,7 @@ import os
 import re
 import tempfile
 import uuid
+from email.message import Message
 from enum import Enum
 from types import TracebackType
 from typing import Any, Optional, Union
@@ -291,11 +292,12 @@ class ApiClient:
             elif response_type == 'file':
                 return_data = self.__deserialize_file(response_data)
             elif response_type is not None:
-                match = None
                 content_type = response_data.getheader('content-type')
+                encoding = 'utf-8'
                 if content_type is not None:
-                    match = re.search(r'charset=([a-zA-Z\-\d]+)[\s;]?', content_type)
-                encoding = match.group(1) if match else 'utf-8'
+                    headers = Message()
+                    headers['Content-Type'] = content_type
+                    encoding = headers.get_content_charset() or encoding
                 response_text = response_data.data.decode(encoding)
                 return_data = self.deserialize(response_text, response_type, content_type)
         finally:
