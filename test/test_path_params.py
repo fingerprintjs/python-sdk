@@ -129,6 +129,11 @@ class TestPathParams(unittest.TestCase):
         operation.call(self.api, value)
         return self.server.request_target
 
+    def test_custom_host_with_trailing_slash(self) -> None:
+        config = Configuration(api_key=API_KEY, host=f'{self.server.base_path}/')
+        FingerprintApi(config).get_event('event123')
+        self.assertEqual(self.server.request_target, '/base/events/event123')
+
     def test_value_is_encoded_into_a_single_path_segment(self) -> None:
         """A value travels as one opaque segment, so it cannot inject path structure."""
         cases = (

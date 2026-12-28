@@ -209,7 +209,10 @@ class ApiClient:
             body = self.sanitize_for_serialization(body)
 
         # request url
-        url = self.configuration.host + resource_path
+        host = self.configuration.host
+        if resource_path.startswith('/'):
+            host = host.removesuffix('/')
+        url = host + resource_path
 
         query_params = list(query_params or [])
         if getattr(self.configuration, "default_query_params", None):
