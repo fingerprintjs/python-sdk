@@ -1,3 +1,4 @@
+import hmac
 import unittest
 
 from fingerprint_server_sdk import WebhookValidation
@@ -36,6 +37,16 @@ class TestWebhookValidation(unittest.TestCase):
     def test_empty_secret(self):
         result = WebhookValidation.is_valid_webhook_signature('invalid', self.data, '')
         self.assertFalse(result)
+
+    def test_webhook_rejects_matching_signature_with_empty_secret(self):
+        signature = hmac.digest(b'', self.data, 'sha256').hex()
+        self.assertFalse(
+            WebhookValidation.is_valid_webhook_signature(f'v1={signature}', self.data, '')
+        )
+
+    def test_hmac_rejects_matching_signature_with_empty_secret(self):
+        signature = hmac.digest(b'', self.data, 'sha256').hex()
+        self.assertFalse(WebhookValidation.is_valid_hmac_signature(signature, self.data, ''))
 
     def test_empty_data(self):
         result = WebhookValidation.is_valid_webhook_signature(self.valid_header, b'', self.secret)
