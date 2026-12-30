@@ -8,6 +8,9 @@ class WebhookValidation:
     @staticmethod
     def is_valid_hmac_signature(signature: str, data: bytes, secret: str) -> bool:
         """Validates an HMAC signature."""
+        if not secret:
+            return False
+
         hmac_instance = hmac.new(secret.encode('utf-8'), data, hashlib.sha256)
         computed_hash = hmac_instance.hexdigest()
         return hmac.compare_digest(signature.encode('utf-8'), computed_hash.encode('utf-8'))
